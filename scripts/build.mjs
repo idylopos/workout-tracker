@@ -10,6 +10,7 @@ const files = [
   "index.html",
   "styles.css",
   "app.js",
+  "mobile-input.js",
   "lib.js",
   "progression.js",
   "load-picker.js",

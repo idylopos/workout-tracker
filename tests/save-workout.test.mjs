@@ -8,22 +8,47 @@ const app = readFileSync(new URL("../app.js", import.meta.url), "utf8");
 const saveWorkout = app.slice(app.indexOf("async function saveWorkout()"), app.indexOf("function selectedResponseRating("));
 const renderTarget = app.slice(app.indexOf("function renderNextSessionTarget("), app.indexOf("function renderSetRows("));
 
-test("the mobile save bar becomes sticky only for a draft with activity or a day note", () => {
+test("saving is available for a draft with activity or a day note, not a pristine or saved day", () => {
   const classes = new Set();
-  const saveBar = { classList: { toggle(name, enabled) { if (enabled) classes.add(name); else classes.delete(name); } } };
-  const ctx = vm.createContext({ els: { saveBar, saveButton: {} }, workoutRecordKind });
-  vm.runInContext(app.slice(app.indexOf("function updateSaveAction("), app.indexOf("function showToast(")), ctx);
+  const saveBar = { dataset: {}, classList: {
+    toggle(name, enabled) { if (enabled) classes.add(name); else classes.delete(name); },
+    contains(name) { return classes.has(name); },
+  } };
+  const mobileSaveButton = { dataset: {}, setAttribute(key, value) { this[key] = value; } };
+  const ctx = vm.createContext({ els: {
+    saveBar, saveButton: {}, saveStatus: {}, mobileSaveButton, mobileSaveLabel: {}, mobileSaveStatus: {},
+  }, workoutRecordKind });
+  vm.runInContext(app.slice(app.indexOf("function setSaveStatus("), app.indexOf("function showToast(")), ctx);
   const note = { response: { notes: "Recovery day" } };
   ctx.updateSaveAction({}, true);
   assert.equal(classes.has("has-pending-work"), false);
+  assert.equal(mobileSaveButton.disabled, true);
   ctx.updateSaveAction(note, true);
   assert.equal(classes.has("has-pending-work"), true);
   assert.equal(ctx.els.saveButton.textContent, "Save day note");
+  assert.equal(mobileSaveButton.disabled, false);
+  assert.equal(mobileSaveButton["aria-label"], "Save day note");
+  assert.equal(ctx.els.mobileSaveLabel.textContent, "Save note");
+  ctx.setSaveStatus("Draft restored · review & save", "restored");
+  assert.equal(ctx.els.mobileSaveStatus.textContent, "Draft");
   ctx.updateSaveAction(note, false);
   assert.equal(classes.has("has-pending-work"), false);
+  assert.equal(mobileSaveButton.disabled, true);
+  ctx.setSaveStatus("Day note saved", "saved");
+  assert.equal(ctx.els.mobileSaveStatus.textContent, "Saved");
   ctx.updateSaveAction({ warmup: [true] }, true);
   assert.equal(classes.has("has-pending-work"), true);
   assert.equal(ctx.els.saveButton.textContent, "Save workout");
+  assert.equal(mobileSaveButton.disabled, false);
+  assert.equal(mobileSaveButton["aria-label"], "Save workout");
+  ctx.setSaveStatus("Saving draft on this device…", "saving");
+  assert.equal(ctx.els.mobileSaveStatus.textContent, "Saving…");
+  ctx.setSaveStatus("Encrypted draft saved", "saved");
+  assert.equal(ctx.els.mobileSaveStatus.textContent, "Draft");
+  ctx.updateSaveAction({ warmup: [true] }, false);
+  ctx.setSaveStatus("Draft not saved · keep this page open", "error");
+  assert.equal(mobileSaveButton.disabled, false);
+  assert.equal(ctx.els.mobileSaveStatus.textContent, "Retry save");
 });
 
 test("Save workout keeps a pristine day empty, saves notes separately, and accepts an unchecked result", async () => {

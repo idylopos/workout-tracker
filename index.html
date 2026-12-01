@@ -249,7 +249,7 @@
 
           <div class="save-bar">
             <div>
-              <strong id="save-status">Not saved yet</strong>
+              <strong id="save-status" role="status">Not saved yet</strong>
               <span>All records stay in this browser.</span>
             </div>
             <button class="button button-primary" type="button" id="save-workout">Save workout</button>
@@ -535,7 +535,16 @@
         <button type="button" data-nav="week"><span>▦</span>Week</button>
         <button type="button" data-nav="progress"><span>↗</span>Progress</button>
         <button type="button" data-nav="data"><span>⇅</span>Data</button>
+        <button class="mobile-save" id="mobile-save-workout" type="button" aria-label="Save workout" aria-describedby="save-status" disabled>
+          <strong id="mobile-save-label">Save</strong><small id="mobile-save-status">No changes</small>
+        </button>
       </nav>
+
+      <div class="input-toolbar" id="input-toolbar" role="group" aria-label="Workout input controls" hidden>
+        <button type="button" id="input-done">Done</button>
+        <span id="input-context"></span>
+        <button class="input-next" type="button" id="input-next">Next</button>
+      </div>
 
       <div class="toast" id="toast" role="status" aria-live="polite"></div>
     </div>

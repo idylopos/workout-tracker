@@ -54,6 +54,12 @@ The passphrase itself is never stored. **Save workout** records a session once y
 workout. If you enter only notes or a joint response, **Save day note** keeps them with the date and excludes that
 day from workout totals.
 
+On phones, **Save** sits beside Today, Week, Progress, and Data. Its **Draft** label means your changes are
+stored locally but have not yet been saved as a workout. The full save status appears below the workout review.
+While entering a set, navigation and the rest timer make room for **Next**, **Complete set**, and **Done** above
+the keyboard. **Complete set** checks the set and starts its rest timer; **Done** closes input without checking
+the set. Editing a completed set does not restart rest. The timer continues counting while you type.
+
 **Fill from last session** uses the previous logged workout for the same weekday and plan to fill blank fields in
 matching, unchecked sets. Today's entries, set count, effort, and notes are preserved. Changing **Measure** to
 **Reps only** remembers each set’s weight. Switching back to **Weight × reps** restores it, including after a

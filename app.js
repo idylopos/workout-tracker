@@ -1,6 +1,7 @@
 import { loadReviewContext, mountLoadPicker } from "./load-picker.js";
 import { mountReviewUi } from "./review-ui.js";
 import { reviewConfig } from "./review-config.js";
+import { mountMobileInputUi } from "./mobile-input.js";
 import {
   APP_VERSION,
   EXERCISE_ALTERNATIVES,
@@ -223,6 +224,9 @@ const els = {
   saveBar: $(".save-bar"),
   saveStatus: $("#save-status"),
   saveButton: $("#save-workout"),
+  mobileSaveButton: $("#mobile-save-workout"),
+  mobileSaveLabel: $("#mobile-save-label"),
+  mobileSaveStatus: $("#mobile-save-status"),
   vaultSessionStatus: $("#vault-session-status"),
   toast: $("#toast"),
 };
@@ -257,12 +261,27 @@ function persistState() {
 function setSaveStatus(message, status = "default") {
   els.saveStatus.textContent = message;
   els.saveBar.dataset.status = status;
+  if (els.mobileSaveButton) {
+    els.mobileSaveButton.dataset.status = status;
+    const pending = els.saveBar.classList.contains("has-pending-work");
+    els.mobileSaveStatus.textContent = status === "error" ? "Retry save"
+      : status === "saving" ? "Saving…"
+      : pending ? "Draft"
+      : status === "saved" ? "Saved" : "No changes";
+    // Persistence errors must leave a reachable retry action, even after an explicit save.
+    if (status === "error") els.mobileSaveButton.disabled = false;
+  }
 }
 
 function updateSaveAction(record, hasDraft) {
   const kind = workoutRecordKind(record);
   els.saveButton.textContent = kind === "note" ? "Save day note" : "Save workout";
   els.saveBar.classList.toggle("has-pending-work", hasDraft && kind !== "empty");
+  if (els.mobileSaveButton) {
+    els.mobileSaveButton.disabled = !hasDraft || kind === "empty";
+    els.mobileSaveButton.setAttribute("aria-label", els.saveButton.textContent);
+    els.mobileSaveLabel.textContent = kind === "note" ? "Save note" : "Save";
+  }
 }
 
 function showToast(message, tone = "success") {
@@ -2319,7 +2338,7 @@ function createSetField(field, index, values) {
     <div>
       <input type="number" data-field="${field.key}"
         min="${field.min ?? ""}" max="${field.max ?? ""}" step="${field.step ?? "any"}"
-        inputmode="decimal" aria-label="${field.label}, set ${index + 1}" />
+        inputmode="${["reps", "rir"].includes(field.key) ? "numeric" : "decimal"}" enterkeyhint="next" aria-label="${field.label}, set ${index + 1}" />
       ${field.unit ? `<small>${field.unit}</small>` : ""}
     </div>
   `;
@@ -2572,6 +2591,8 @@ async function saveWorkout() {
     showToast(kind === "note" ? "Day note saved on this device." : "Workout saved on this device.");
     renderToday();
     if (Object.values(state.workoutLogs[key].exercises).some((exercise) => exercise.coachingPlan && exercise.sets.some((set) => set.completed))) openCoaching(key);
+  } else {
+    setSaveStatus("Workout not saved · retry or export a backup", "error");
   }
 }
 
@@ -3553,6 +3574,7 @@ function bindEvents() {
   els.warmupList.addEventListener("change", updateWarmupCount);
   els.loadSession.addEventListener("click", loadLastSession);
   $("#save-workout").addEventListener("click", saveWorkout);
+  els.mobileSaveButton.addEventListener("click", saveWorkout);
   $("#daily-checkin-reminder").addEventListener("click", () => openDailyCheckIn());
   $("#daily-checkin-close").addEventListener("click", dismissDailyCheckIn);
   $("#daily-checkin-later").addEventListener("click", () => void deferDailyCheckIn());
@@ -3720,6 +3742,7 @@ async function init() {
   $("#sleep-week").value = toIsoDate(startOfWeek(new Date()));
   renderResponseScales();
   bindEvents();
+  mountMobileInputUi();
   await discoverPlans();
   const requestedPlan = state.settings.activePlanId || "form-flow";
   try {

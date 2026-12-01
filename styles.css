@@ -30,6 +30,7 @@
   --shadow: 0 16px 45px rgba(23, 33, 27, 0.09);
   --radius: 18px;
   --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --mobile-nav-height: 64px;
   --rest-timer-width: 190px;
   --rest-timer-inset: 22px;
   font-family:
@@ -49,6 +50,7 @@ body {
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
+  min-height: 100dvh;
   background: var(--paper);
   color: var(--ink);
   font-size: 16px;
@@ -115,6 +117,7 @@ strong {
 
 .app-shell {
   min-height: 100vh;
+  min-height: 100dvh;
 }
 
 .topbar {
@@ -2016,6 +2019,10 @@ dialog.coaching-dialog {
   background: #fff3ef;
 }
 
+.input-toolbar {
+  display: none;
+}
+
 .rest-card {
   position: relative;
   min-height: 350px;
@@ -3815,7 +3822,7 @@ dialog.coaching-dialog {
   }
 
   body[data-active-view="today"] main {
-    padding-bottom: calc(78px + var(--safe-bottom));
+    padding-bottom: calc(var(--mobile-nav-height) + 16px + var(--safe-bottom));
   }
 
   .page-head {
@@ -4147,13 +4154,12 @@ dialog.coaching-dialog {
 
   .save-bar {
     position: static;
-    bottom: calc(78px + var(--safe-bottom));
     margin-top: 16px;
-  }
-
-  .save-bar.has-pending-work,
-  .save-bar[data-status="error"] {
-    position: sticky;
+    padding: 12px 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
   }
 
   .save-bar > div {
@@ -4161,7 +4167,69 @@ dialog.coaching-dialog {
   }
 
   .save-bar span {
+    display: block;
+    font-size: 12px;
+    color: var(--ink-soft);
+  }
+
+  .save-bar strong {
+    font-size: 13px;
+    white-space: normal;
+  }
+
+  .save-bar .button {
     display: none;
+  }
+
+  .save-bar[data-status="error"] {
+    padding: 12px;
+  }
+
+  body.is-editing {
+    --safe-bottom: 0px;
+  }
+
+  body.is-editing .mobile-nav,
+  body.is-editing .timer {
+    display: none;
+  }
+
+  body.is-editing .topbar {
+    position: static;
+  }
+
+  .input-toolbar:not([hidden]) {
+    position: fixed;
+    z-index: 40;
+    inset: auto 0 var(--viewport-bottom, 0px);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 12px;
+    border-top: 1px solid var(--line);
+    background: var(--card);
+  }
+
+  .input-toolbar button {
+    min-height: 44px;
+    padding: 8px 12px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    font-size: 14px;
+    font-weight: 700;
+  }
+
+  .input-toolbar .input-next {
+    background: var(--lime);
+  }
+
+  #input-context {
+    flex: 1;
+    min-width: 0;
+    color: var(--ink-soft);
+    font-size: 12px;
+    text-align: center;
   }
 
   .week-controls {
@@ -4381,7 +4449,7 @@ dialog.coaching-dialog {
     position: fixed;
     z-index: 35;
     right: 0;
-    bottom: 0;
+    bottom: var(--viewport-bottom, 0px);
     left: 0;
     display: grid;
     grid-template-columns: repeat(4, 1fr);
@@ -4411,6 +4479,41 @@ dialog.coaching-dialog {
   .mobile-nav button.is-active {
     background: var(--ink);
     color: #fff;
+  }
+
+  body[data-active-view="today"] .mobile-nav {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) minmax(76px, 1.2fr);
+    gap: 2px;
+  }
+
+  .mobile-nav .mobile-save {
+    display: none;
+    background: var(--lime);
+    color: var(--ink);
+    border: 1px solid var(--ink);
+    font-size: 13px;
+  }
+
+  body[data-active-view="today"] .mobile-save {
+    display: grid;
+  }
+
+  .mobile-save small {
+    font-size: 10px;
+    font-weight: 400;
+    white-space: nowrap;
+  }
+
+  .mobile-nav .mobile-save:disabled {
+    opacity: 1;
+    background: #efede6;
+    color: var(--ink-soft);
+    border-color: var(--line);
+  }
+
+  .mobile-nav .mobile-save[data-status="error"] {
+    background: #fff3ef;
+    border-color: #b44a3e;
   }
 
   .timer {
