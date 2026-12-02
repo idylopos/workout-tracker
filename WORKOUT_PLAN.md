@@ -280,7 +280,7 @@ work after each completed quality session; Saturday stays at 8–10 km easy. Beg
    - **Do:** Pull the chest toward the handles without kicking, then lower to the step’s full controlled range.
    - **Watch:** Stop before grinding or shoulder pain. Advance only after the performance checks shown below.
 
-2. **Chest-supported neutral-grip row** — 3 × 6–10 · rest 2 min
+2. **Chest-supported neutral-grip row (machine / legacy)** — 3 × 6–10 · log machine setting · rest 2 min
    - Log as: Weight × reps.
    - **Setup:** Set the bench so the chest stays supported and use a neutral grip.
    - **Do:** Pull the elbows back toward the hips, pause, and lower until the shoulder blades move naturally forward.
