@@ -129,6 +129,7 @@ let storageMode = "local";
 let saveQueue = Promise.resolve();
 let workoutDirty = false;
 let draftSaveTimer = null;
+let finalSavePending = null;
 let draftRevision = 0;
 let longRunPreviewStage = null;
 let longRunViewedPhase = null;
@@ -259,6 +260,8 @@ function persistState() {
 }
 
 function setSaveStatus(message, status = "default") {
+  // Keep a storage warning visible until a retry actually succeeds.
+  if (status === "saving" && els.saveBar.dataset.status === "error") return;
   els.saveStatus.textContent = message;
   els.saveBar.dataset.status = status;
   if (els.mobileSaveButton) {
@@ -269,16 +272,17 @@ function setSaveStatus(message, status = "default") {
       : pending ? "Draft"
       : status === "saved" ? "Saved" : "No changes";
     // Persistence errors must leave a reachable retry action, even after an explicit save.
-    if (status === "error") els.mobileSaveButton.disabled = false;
+    if (status === "error") els.mobileSaveButton.disabled = Boolean(finalSavePending);
   }
 }
 
 function updateSaveAction(record, hasDraft) {
   const kind = workoutRecordKind(record);
   els.saveButton.textContent = kind === "note" ? "Save day note" : "Save workout";
+  els.saveButton.disabled = Boolean(finalSavePending);
   els.saveBar.classList.toggle("has-pending-work", hasDraft && kind !== "empty");
   if (els.mobileSaveButton) {
-    els.mobileSaveButton.disabled = !hasDraft || kind === "empty";
+    els.mobileSaveButton.disabled = Boolean(finalSavePending) || !hasDraft || kind === "empty";
     els.mobileSaveButton.setAttribute("aria-label", els.saveButton.textContent);
     els.mobileSaveLabel.textContent = kind === "note" ? "Save note" : "Save";
   }
@@ -2542,6 +2546,8 @@ function collectWorkoutRecord() {
 async function saveWorkoutDraftNow() {
   clearTimeout(draftSaveTimer);
   draftSaveTimer = null;
+  // A draft must not snapshot a provisional final record before it commits or rolls back.
+  if (finalSavePending) await finalSavePending;
   if (!workoutDirty || (storageMode === "encrypted" && !vaultKey)) return saveQueue;
 
   const revision = draftRevision;
@@ -2552,16 +2558,18 @@ async function saveWorkoutDraftNow() {
   };
   updateSaveAction(state.workoutDrafts[key], true);
   const saved = await persistState();
-  if (saved && revision === draftRevision) {
+  const current = revision === draftRevision && key === workoutLogKey(selectedDate);
+  if (saved && current) {
     workoutDirty = false;
     setSaveStatus(storageMode === "encrypted" ? "Encrypted draft saved" : "Draft saved on this device", "saved");
-  } else if (!saved && revision === draftRevision) {
+  } else if (!saved && current) {
     setSaveStatus("Draft not saved · keep this page open", "error");
   }
   return saved;
 }
 
 async function saveWorkout() {
+  if (finalSavePending) return finalSavePending;
   const invalidMetric = $$(".has-cardio-metrics input[type=number]").find((input) =>
     input.validity.badInput || input.validity.rangeUnderflow || input.validity.rangeOverflow,
   );
@@ -2584,16 +2592,49 @@ async function saveWorkout() {
   draftRevision += 1;
   workoutDirty = false;
   const key = workoutLogKey(selectedDate);
+  const previousLog = state.workoutLogs[key];
+  const previousDraft = state.workoutDrafts[key];
+  const revision = draftRevision;
   state.workoutLogs[key] = { ...record, savedAt: new Date().toISOString() };
   delete state.workoutDrafts[key];
-  if (await persistState()) {
-    savedThisVisit.add(key);
-    showToast(kind === "note" ? "Day note saved on this device." : "Workout saved on this device.");
-    renderToday();
-    if (Object.values(state.workoutLogs[key].exercises).some((exercise) => exercise.coachingPlan && exercise.sets.some((set) => set.completed))) openCoaching(key);
-  } else {
-    setSaveStatus("Workout not saved · retry or export a backup", "error");
+  finalSavePending = persistState().then((saved) => {
+    if (saved) {
+      savedThisVisit.add(key);
+      showToast(kind === "note" ? "Day note saved on this device." : "Workout saved on this device.");
+      // Keep edits made during the write on screen; their normal autosave will make a new draft.
+      if (revision === draftRevision && key === workoutLogKey(selectedDate)) {
+        renderToday();
+        if (Object.values(record.exercises).some((exercise) => exercise.coachingPlan && exercise.sets.some((set) => set.completed))) openCoaching(key);
+      }
+    } else {
+      if (previousLog) state.workoutLogs[key] = previousLog;
+      else delete state.workoutLogs[key];
+      if (previousDraft) state.workoutDrafts[key] = previousDraft;
+      if (key === workoutLogKey(selectedDate)) {
+        workoutDirty = true;
+        setSaveStatus("Workout not saved · keep this page open and retry or export a backup", "error");
+      }
+    }
+    return saved;
+  }).finally(() => {
+    finalSavePending = null;
+    updateSaveAction(collectWorkoutRecord(), workoutDirty || Boolean(state.workoutDrafts[workoutLogKey(selectedDate)]));
+  });
+  updateSaveAction(record, true);
+  setSaveStatus(kind === "note" ? "Saving day note…" : "Saving workout…", "saving");
+  return finalSavePending;
+}
+
+async function selectWorkoutDate(nextDate) {
+  await saveWorkoutDraftNow();
+  // A failed write or an edit made during the write must not be discarded by renderToday().
+  if (workoutDirty) {
+    els.trainingDate.value = selectedDate;
+    return false;
   }
+  selectedDate = nextDate;
+  renderToday();
+  return true;
 }
 
 function selectedResponseRating(key) {
@@ -2746,9 +2787,7 @@ function renderWeek() {
       </span>
     `;
     card.addEventListener("click", async () => {
-      await saveWorkoutDraftNow();
-      selectedDate = date;
-      renderToday();
+      if (!(await selectWorkoutDate(date))) return;
       switchView("today");
     });
     grid.append(card);
@@ -2975,9 +3014,7 @@ function renderProgressOverview() {
 }
 
 async function openTodayWorkout() {
-  await saveWorkoutDraftNow();
-  selectedDate = toIsoDate();
-  renderToday();
+  if (!(await selectWorkoutDate(toIsoDate()))) return;
   switchView("today");
   const heading = $("#today-heading");
   heading.setAttribute("tabindex", "-1");
@@ -3540,9 +3577,7 @@ function bindEvents() {
   });
   els.trainingDate.addEventListener("change", async () => {
     const nextDate = els.trainingDate.value || toIsoDate();
-    await saveWorkoutDraftNow();
-    selectedDate = nextDate;
-    renderToday();
+    await selectWorkoutDate(nextDate);
   });
   $$("[data-block]").forEach((button) => button.addEventListener("click", async () => {
     const nextBlock = Number(button.dataset.block);

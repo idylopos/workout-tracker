@@ -17,7 +17,7 @@ test("saving is available for a draft with activity or a day note, not a pristin
   const mobileSaveButton = { dataset: {}, setAttribute(key, value) { this[key] = value; } };
   const ctx = vm.createContext({ els: {
     saveBar, saveButton: {}, saveStatus: {}, mobileSaveButton, mobileSaveLabel: {}, mobileSaveStatus: {},
-  }, workoutRecordKind });
+  }, workoutRecordKind, finalSavePending: null });
   vm.runInContext(app.slice(app.indexOf("function setSaveStatus("), app.indexOf("function showToast(")), ctx);
   const note = { response: { notes: "Recovery day" } };
   ctx.updateSaveAction({}, true);
@@ -59,6 +59,7 @@ test("Save workout keeps a pristine day empty, saves notes separately, and accep
     state, selectedDate: date, workoutLogKey: (day) => day, workoutRecordKind,
     $$: () => [], collectWorkoutRecord: () => structuredClone(record),
     persistState: async () => true, renderToday() {}, showToast() {},
+    finalSavePending: null, updateSaveAction() {}, setSaveStatus() {},
     draftSaveTimer: null, draftRevision: 0, workoutDirty: false, clearTimeout, savedThisVisit: new Set(),
   });
   vm.runInContext(saveWorkout, ctx);
