@@ -60,6 +60,10 @@ While entering a set, navigation and the rest timer make room for **Next**, **Co
 the keyboard. **Complete set** checks the set and starts its rest timer; **Done** closes input without checking
 the set. Editing a completed set does not restart rest. The timer continues counting while you type.
 
+If saving fails, the form and existing draft remain available for retry, and the previous saved workout is kept.
+Both Save controls pause during a final write. Edits made during that write stay in a separate draft, so saving
+cannot replace newer inputs. Date navigation waits for the current edits to save before replacing the form.
+
 **Fill from last session** uses the previous logged workout for the same weekday and plan to fill blank fields in
 matching, unchecked sets. Today's entries, set count, effort, and notes are preserved. Changing **Measure** to
 **Reps only** remembers each set’s weight. Switching back to **Weight × reps** restores it, including after a
