@@ -6,18 +6,33 @@ import FormFlowCore
 @MainActor
 final class RetiredWorkoutDeletionTests: XCTestCase {
     func testDeletingPlansRetainsUnavailableWatchBytesWithoutBlockingLaterDeletionOrScheduledStart() throws {
+        let calendar = Calendar.current
+        // Activation rejects past dates. The next seven days cover every weekday
+        // without depending on which weekday the test happens to run.
+        let today = calendar.startOfDay(for: Date())
+        for day in 1...7 {
+            let activation = try XCTUnwrap(calendar.date(byAdding: .day, value: day, to: today))
+            try XCTContext.runActivity(named: "Activation weekday \(calendar.component(.weekday, from: activation))") { _ in
+                try assertRetiredWorkoutDeletion(activation: activation)
+            }
+        }
+    }
+
+    private func assertRetiredWorkoutDeletion(activation: Date) throws {
         let schema = WorkspaceSchema.current
         let container = try ModelContainer(for: schema, configurations: [ModelConfiguration(schema: schema, isStoredInMemoryOnly: true, cloudKitDatabase: .none)])
         let context = ModelContext(container)
         let store = try AppStore(context: context, bridge: PlanBridge(isEnabled: false), healthEnabled: false)
-        let activation = Calendar.current.startOfDay(for: Date())
         store.loadExample()
         let plan = try XCTUnwrap(store.importResult?.plan)
-        XCTAssertTrue(store.activatePlan(plan, startDate: activation))
-        let occurrence = try XCTUnwrap(store.upcomingSessions(from: activation, limit: 1).first)
+        XCTAssertTrue(store.activatePlan(plan, startDate: activation), store.errorMessage ?? "Activation failed")
+        // The next session can be Thursday's duration-based walk. This fixture
+        // logs reps and load, so select Strength A from the sample's two sessions.
+        let occurrence = try XCTUnwrap(store.upcomingSessions(from: activation, limit: 2)
+            .first { $0.session.id == "strength-a" })
         var remote = try WorkoutSession.start(prescription: occurrence.session, planID: plan.id,
             planRevisionID: XCTUnwrap(store.activePlanRevisionID), scheduledSessionID: occurrence.id,
-            ownerDeviceID: "unavailable-recording-watch", at: Date().addingTimeInterval(-120),
+            ownerDeviceID: "unavailable-recording-watch", at: occurrence.date.addingTimeInterval(120),
             timeZoneIdentifier: "UTC", syncGeneration: store.syncGeneration)
         let log = WorkoutOperation(session: remote,
             command: .logSet(setID: remote.exercises[0].sets[0].id, values: .init(reps: 8, load: .init(value: 20, unit: .kg))),
@@ -49,10 +64,12 @@ final class RetiredWorkoutDeletionTests: XCTestCase {
         store.loadExample()
         let restoredPlan = try XCTUnwrap(store.importResult?.plan)
         XCTAssertTrue(store.activatePlan(restoredPlan, startDate: activation))
-        let currentOccurrence = try XCTUnwrap(store.upcomingSessions(from: activation, limit: 1).first)
+        let currentOccurrence = try XCTUnwrap(store.upcomingSessions(from: activation, limit: 2)
+            .first { $0.session.id == "strength-a" })
         XCTAssertEqual(currentOccurrence.id, occurrence.id)
         XCTAssertTrue(store.startWorkout(currentOccurrence.session, scheduledID: currentOccurrence.id,
-                                         scheduledDate: currentOccurrence.date), store.errorMessage ?? "New start was blocked")
+                                         scheduledDate: currentOccurrence.date,
+                                         at: currentOccurrence.date.addingTimeInterval(180)), store.errorMessage ?? "New start was blocked")
         let current = try XCTUnwrap(store.currentWorkout)
         XCTAssertNotEqual(current.id, remote.id)
         XCTAssertEqual(current.ownerDeviceID, store.deviceID)
