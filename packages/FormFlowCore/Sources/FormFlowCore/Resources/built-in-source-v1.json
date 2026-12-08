@@ -309,7 +309,7 @@
         {
           "id": "mobility-a-bridge-march",
           "name": "Mobility A · Bridge leg lift",
-          "prescription": "1 round · 6 alternating reps / side",
+          "prescription": "1 round · 6 alternating reps / side · keep knee bent; lift foot a few cm",
           "sets": 1,
           "rest": 0,
           "measurement": "completion",
@@ -818,7 +818,7 @@
     },
     "mobility-a-bridge-march": {
       "setup": "Lie on your back with knees bent, feet planted, and lift into a comfortable glute bridge.",
-      "action": "Keep the pelvis level while alternately lifting one foot only a few centimetres for six repetitions per side.",
+      "action": "Keep both knees bent. With the pelvis level, lift one foot a few centimetres off the floor, place it back down gently, then alternate. Repeat six times per side; do not straighten the raised leg.",
       "watch": "This is a stability drill, not a stretch; lower the hips if the back arches or hamstrings cramp.",
       "option": ""
     },
