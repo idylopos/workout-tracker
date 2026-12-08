@@ -2085,6 +2085,11 @@ function createExerciseCard(exercise, index, savedExercise) {
     : longRunStage
       ? `${targetLongRun(longRunStage)} easy · walk breaks allowed`
       : activePrescription(exercise);
+  if (activePlan.id === BUILT_IN_PLAN.id && exercise.id === "kneeling-cable-crunch") {
+    const cue = document.createElement("b");
+    cue.textContent = "Keep hips still. Curl ribs toward pelvis.";
+    $(".exercise-prescription", card).append(" · ", cue);
+  }
   $(".exercise-tags", card).innerHTML = `
     <span>${escapeHtml(exercise.section || exercise.category)}</span>
     ${exercise.optional ? "<span class=\"tag-optional\">OPTIONAL</span>" : ""}

@@ -205,7 +205,7 @@ work after each completed quality session; Saturday stays at 8–10 km easy. Beg
 - Dumbbell press · 1 lighter set × 5
 
 #### Exercises and activities
-1. **Half-kneeling 1-arm landmine press** — 3 × 6–8 / side · keep 2 RIR · use a comfortable path · rest 2 min
+1. **Half-kneeling 1-arm landmine press** — 3 × 6–8 / side · keep 2 RIR · use a comfortable path · Log added plate weight only (5 kg plate = 5 kg; empty bar = 0 kg) · rest 2 min
    - Log as: Weight × reps.
    - **Setup:** Kneel with the leg opposite the pressing arm forward. Hold the bar end near the shoulder and brace gently.
    - **Do:** Press up and forward along the bar path while allowing the shoulder blade to rotate, then lower slowly.
@@ -432,7 +432,7 @@ work after each completed quality session; Saturday stays at 8–10 km easy. Beg
    - **Do:** Lower with elbows in a comfortable 30–45° path, then press smoothly.
    - **Watch:** Use the lowest comfortable incline and stop the descent before pinching or clicking becomes uncomfortable.
 
-2. **One-arm landmine press** — 2 × 10–12 / side · rest 2 min
+2. **One-arm landmine press** — 2 × 10–12 / side · Log added plate weight only (5 kg plate = 5 kg; empty bar = 0 kg) · rest 2 min
    - Log as: Weight × reps.
    - **Setup:** Stand in a split stance with the bar near the working shoulder and ribs stacked over the pelvis.
    - **Do:** Press up and forward while allowing the shoulder blade to move, then lower slowly.

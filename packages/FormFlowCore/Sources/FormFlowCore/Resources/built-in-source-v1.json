@@ -126,7 +126,7 @@
         {
           "id": "half-kneeling-landmine-press",
           "name": "Half-kneeling 1-arm landmine press",
-          "prescription": "3 × 6–8 / side · keep 2 RIR · use a comfortable path",
+          "prescription": "3 × 6–8 / side · keep 2 RIR · use a comfortable path · Log added plate weight only (5 kg plate = 5 kg; empty bar = 0 kg)",
           "sets": 3,
           "rest": 120,
           "measurement": "weight_reps",
@@ -457,7 +457,7 @@
         {
           "id": "one-arm-landmine-press",
           "name": "One-arm landmine press",
-          "prescription": "2 × 10–12 / side",
+          "prescription": "2 × 10–12 / side · Log added plate weight only (5 kg plate = 5 kg; empty bar = 0 kg)",
           "sets": 2,
           "rest": 120,
           "measurement": "weight_reps",
