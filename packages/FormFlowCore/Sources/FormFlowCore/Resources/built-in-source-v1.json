@@ -34,7 +34,7 @@
         {
           "id": "box-squat",
           "name": "Box squat",
-          "prescription": "3 × 5–8",
+          "prescription": "3 × 5–8 · If using a barbell, log total weight incl. bar",
           "sets": 3,
           "rest": 150,
           "measurement": "weight_reps",
@@ -97,7 +97,7 @@
         {
           "id": "bicycle-hiit",
           "name": "Bicycle HIIT",
-          "prescription": "10-min warm-up; 6 × 1 min at RPE 8–9 with 2 min easy; 8–10-min cooldown",
+          "prescription": "⌚ Start your cycling workout on Apple Watch before the warm-up. 10-min warm-up; 6 × 1 min at RPE 8–9 with 2 min easy; 8–10-min cooldown",
           "sets": 1,
           "rest": 0,
           "measurement": "duration",
@@ -366,7 +366,7 @@
         {
           "id": "trap-bar-deadlift",
           "name": "Trap-bar deadlift",
-          "prescription": "3 × 4–6",
+          "prescription": "3 × 4–6 · Log total weight incl. bar",
           "sets": 3,
           "rest": 180,
           "measurement": "weight_reps",
@@ -375,7 +375,7 @@
         {
           "id": "barbell-hip-thrust",
           "name": "Barbell hip thrust",
-          "prescription": "Block 1: 3 × 8–12 · Block 2: 2 × 8–12 while adapting to quality running",
+          "prescription": "Block 1: 3 × 8–12 · Block 2: 2 × 8–12 while adapting to quality running · Log total weight incl. bar",
           "sets": 3,
           "rest": 150,
           "measurement": "weight_reps",
