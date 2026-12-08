@@ -460,7 +460,7 @@ export const EXERCISE_GUIDANCE = {
   ),
   "mobility-a-bridge-march": guidance(
     "Lie on your back with knees bent, feet planted, and lift into a comfortable glute bridge.",
-    "Keep the pelvis level while alternately lifting one foot only a few centimetres for six repetitions per side.",
+    "Keep both knees bent. With the pelvis level, lift one foot a few centimetres off the floor, place it back down gently, then alternate. Repeat six times per side; do not straighten the raised leg.",
     "This is a stability drill, not a stretch; lower the hips if the back arches or hamstrings cramp.",
   ),
   "mobility-a-seated-good-morning": guidance(
@@ -922,7 +922,7 @@ export const WEEK_PLAN = {
       lift("mobility-a-lateral-lunge", "Mobility A · Half-kneeling lateral lunge", "1 round · 6 controlled reps / side", 1, 0, "completion", {
         category: "Mobility",
       }),
-      lift("mobility-a-bridge-march", "Mobility A · Bridge leg lift", "1 round · 6 alternating reps / side", 1, 0, "completion", {
+      lift("mobility-a-bridge-march", "Mobility A · Bridge leg lift", "1 round · 6 alternating reps / side · keep knee bent; lift foot a few cm", 1, 0, "completion", {
         category: "Mobility",
       }),
       lift("mobility-a-seated-good-morning", "Mobility A · Seated good morning", "1 round · 8 slow unloaded reps", 1, 0, "completion", {
