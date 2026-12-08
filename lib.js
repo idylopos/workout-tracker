@@ -858,7 +858,7 @@ export const WEEK_PLAN = {
       lift(
         "half-kneeling-landmine-press",
         "Half-kneeling 1-arm landmine press",
-        "3 × 6–8 / side · keep 2 RIR · use a comfortable path",
+        "3 × 6–8 / side · keep 2 RIR · use a comfortable path · Log added plate weight only (5 kg plate = 5 kg; empty bar = 0 kg)",
         3,
         120,
       ),
@@ -985,7 +985,7 @@ export const WEEK_PLAN = {
     ],
     exercises: [
       lift("neutral-incline-db-press", "Neutral-grip incline dumbbell press", "3 × 8–12", 3, 150),
-      lift("one-arm-landmine-press", "One-arm landmine press", "2 × 10–12 / side", 2, 120),
+      lift("one-arm-landmine-press", "One-arm landmine press", "2 × 10–12 / side · Log added plate weight only (5 kg plate = 5 kg; empty bar = 0 kg)", 2, 120),
       lift("cable-chest-fly", "Cable chest fly", "2 × 10–15 · comfortable shoulder range", 2, 90),
       lift(
         "cable-scaption",
