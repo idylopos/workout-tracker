@@ -142,7 +142,7 @@ work after each completed quality session; Saturday stays at 8–10 km easy. Beg
    - **Do:** Dip only slightly, jump vertically, and land softly in the same stance. Reset before every rep.
    - **Watch:** Keep the landing quiet and knees tracking over the feet. Stop if knee symptoms rise.
 
-2. **Box squat** — 3 × 5–8 · rest 2 min 30 sec
+2. **Box squat** — 3 × 5–8 · If using a barbell, log total weight incl. bar · rest 2 min 30 sec
    - Log as: Weight × reps.
    - **Setup:** Set the box at a depth you can control. Brace, keep the whole foot planted, and sit back toward it.
    - **Do:** Touch down under control without relaxing, then drive the floor away to stand.
@@ -185,7 +185,7 @@ work after each completed quality session; Saturday stays at 8–10 km easy. Beg
    - **Do:** Lift the hips into a straight shoulder-to-knee line and breathe normally.
    - **Watch:** Stop if you feel groin pain rather than muscular effort. Use more bench support to make it easier.
 
-9. **Bicycle HIIT** — 10-min warm-up; 6 × 1 min at RPE 8–9 with 2 min easy; 8–10-min cooldown
+9. **Bicycle HIIT** — ⌚ Start your cycling workout on Apple Watch before the warm-up. 10-min warm-up; 6 × 1 min at RPE 8–9 with 2 min easy; 8–10-min cooldown
    - Log as: Time.
    - **Setup:** Adjust the saddle so the knee remains slightly bent at the bottom of the pedal stroke.
    - **Do:** Warm up fully, ride each hard minute at RPE 8–9, and make every recovery genuinely easy.
@@ -369,14 +369,14 @@ work after each completed quality session; Saturday stays at 8–10 km easy. Beg
    - **Do:** Snap the hips to float the bell, then let it return into the next hinge.
    - **Watch:** It is a hip hinge, not a squat or arm raise. Stop if the back rounds or the bell pulls the shoulders.
 
-3. **Trap-bar deadlift** — 3 × 4–6 · rest 3 min
+3. **Trap-bar deadlift** — 3 × 4–6 · Log total weight incl. bar · rest 3 min
    - Log as: Weight × reps.
    - **Setup:** Stand centered in the bar, brace, and take the handles with the whole foot planted.
    - **Do:** Push the floor away and stand tall, then hinge and bend the knees to return the bar under control.
    - **Watch:** Keep the load close and your spine steady. If stiffness builds during warm-up sets, reduce the load. Skip the lift if discomfort keeps increasing or spreads down a leg.
    - **Alternative:** If your back still feels stiff, choose Seated leg curl in Alternatives for 2 × 8–12 easy, controlled reps. Skip kettlebell hinges, swings and trap-bar warm-up sets that evening. Keep hip thrusts only if comfortable.
 
-4. **Barbell hip thrust** — Block 1: 3 × 8–12 · Block 2: 2 × 8–12 while adapting to quality running · rest 2 min 30 sec
+4. **Barbell hip thrust** — Block 1: 3 × 8–12 · Block 2: 2 × 8–12 while adapting to quality running · Log total weight incl. bar · rest 2 min 30 sec
    - Log as: Weight × reps.
    - **Setup:** Place the upper back on a bench, pad the bar, and set feet so the shins are near vertical at the top.
    - **Do:** Drive through the whole foot, finish by squeezing the glutes, and lower under control.

@@ -814,7 +814,7 @@ export const WEEK_PLAN = {
     ],
     exercises: [
       lift("squat-jump", "Squat jump", "2 × 3 · add only after 2 symptom-stable weeks", 2, 90, "reps"),
-      lift("box-squat", "Box squat", "3 × 5–8", 3, 150),
+      lift("box-squat", "Box squat", "3 × 5–8 · If using a barbell, log total weight incl. bar", 3, 150),
       lift("bulgarian-split-squat", "Bulgarian split squat", "2 × 8–10 / leg", 2, 120),
       lift("assisted-nordic", "Assisted Nordic hamstring", "1–2 × 3–5", 2, 120, "reps"),
       lift("hip-abduction", "Machine or cable hip abduction", "2 × 12–20", 2, 75),
@@ -824,7 +824,7 @@ export const WEEK_PLAN = {
       activity(
         "bicycle-hiit",
         "Bicycle HIIT",
-        "10-min warm-up; 6 × 1 min at RPE 8–9 with 2 min easy; 8–10-min cooldown",
+        "⌚ Start your cycling workout on Apple Watch before the warm-up. 10-min warm-up; 6 × 1 min at RPE 8–9 with 2 min easy; 8–10-min cooldown",
         "duration",
         { section: "Later session" },
       ),
@@ -948,8 +948,8 @@ export const WEEK_PLAN = {
         "distance_time",
       ),
       lift("kettlebell-swing", "Kettlebell swing", "Block 1: 2–3 × 8–12 · Block 2: omit initially; optional only after recovery is stable", 3, 90),
-      lift("trap-bar-deadlift", "Trap-bar deadlift", "3 × 4–6", 3, 180),
-      lift("barbell-hip-thrust", "Barbell hip thrust", "Block 1: 3 × 8–12 · Block 2: 2 × 8–12 while adapting to quality running", 3, 150),
+      lift("trap-bar-deadlift", "Trap-bar deadlift", "3 × 4–6 · Log total weight incl. bar", 3, 180),
+      lift("barbell-hip-thrust", "Barbell hip thrust", "Block 1: 3 × 8–12 · Block 2: 2 × 8–12 while adapting to quality running · Log total weight incl. bar", 3, 150),
       lift("controlled-step-down", "Controlled step-down", "2 × 6–10 / leg · 3-sec lowering", 2, 90),
       lift("hip-abduction", "Machine or cable hip abduction", "2 × 12–20", 2, 75),
       lift("seated-calf-raise", "Seated calf raise", "2 × 10–15", 2, 75),
