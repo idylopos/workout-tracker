@@ -418,6 +418,11 @@ export const EXERCISE_GUIDANCE = {
     "Pull the elbows back toward the hips, pause, and lower until the shoulder blades move naturally forward.",
     "Do not lift the chest off the pad, shrug, or jerk the weight.",
   ),
+  "chest-supported-db-row": guidance(
+    "Lie chest-down on an incline bench and hold one dumbbell in each hand with a neutral grip. Record the weight of one dumbbell, not the combined weight.",
+    "Pull the elbows back toward the hips, pause, and lower the dumbbells with control.",
+    "Keep the chest supported and avoid shrugging, jerking the weights, or pulling through shoulder discomfort.",
+  ),
   "face-pull": guidance(
     "Set the rope around upper-chest to face height and step back into light tension.",
     "Pull toward the nose or forehead with elbows comfortably out, then return slowly.",
@@ -637,6 +642,9 @@ export const EXERCISE_ALTERNATIVES = {
     sets: 1,
     measurement: "duration",
   })),
+  "chest-supported-row": [
+    { id: "chest-supported-db-row", name: "Chest-supported neutral-grip dumbbell row", prescription: "3 × 6–10 · log kg per dumbbell (12.5 kg each = 12.5 kg)", sets: 3, measurement: "weight_reps" },
+  ],
   "trap-bar-deadlift": [
     { id: "seated-leg-curl", name: "Seated leg curl", prescription: "2 × 8–12 · controlled return · at least 3 reps in reserve", sets: 2, measurement: "weight_reps" },
   ],
@@ -892,7 +900,7 @@ export const WEEK_PLAN = {
         "assisted_reps",
         { progression: "pullup" },
       ),
-      lift("chest-supported-row", "Chest-supported neutral-grip row", "3 × 6–10", 3, 120),
+      lift("chest-supported-row", "Chest-supported neutral-grip row (machine / legacy)", "3 × 6–10 · log machine setting", 3, 120),
       lift("face-pull", "Face pull", "3 × 12–20 · controlled rear-delt focus", 3, 75),
       lift("hammer-curl", "Neutral-grip hammer curl", "2 × 8–15", 2, 75),
       lift(

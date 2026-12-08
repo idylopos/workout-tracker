@@ -194,3 +194,23 @@ test("measurement reset closes history and re-evaluates history for a changed da
   c.updatePreviousExerciseState(card, exercise);
   assert.equal(card.nodes[".load-previous"].disabled, true);
 });
+
+test("chest-supported dumbbell row uses its own history, including drafts, without mixing machine loads", async () => {
+  const { EXERCISE_ALTERNATIVES, WEEK_PLAN, progressExerciseOptions, summarizeExercise } = await import("../lib.js");
+  const base = WEEK_PLAN.wednesday.exercises.find(e => e.id === "chest-supported-row");
+  const [db] = EXERCISE_ALTERNATIVES[base.id];
+  assert.equal(db.id, "chest-supported-db-row");
+  assert.match(db.prescription, /kg per dumbbell/);
+  assert.equal(db.sets, base.sets);
+  assert.equal(db.measurement, base.measurement);
+  const make = (date, weight, variant) => ({ date, planId: "form-flow", exercises: {
+    [base.id]: { ...(variant ? { variantId: variant.id, variantName: variant.name } : {}), measurement: "weight_reps", sets: [{ completed: true, weight, reps: 8 }] },
+  } });
+  const logs = { a: make("2026-11-25", 25), b: make("2026-12-02", 12.5, db), c: make("2026-12-09", 30) };
+  const drafts = { d: make("2026-12-16", 15, db) };
+  assert.deepEqual(findExerciseHistory(logs, base.id, "2026-12-23", "form-flow", drafts, db.id).map(e => e.sets[0].weight), [15, 12.5]);
+  assert.deepEqual(findExerciseHistory(logs, base.id, "2026-12-23", "form-flow", drafts, base.id).map(e => e.sets[0].weight), [30, 25]);
+  assert.equal(summarizeExercise(logs, db.id).sessions, 1);
+  assert.equal(summarizeExercise(logs, base.id).sessions, 2);
+  assert.deepEqual(new Set(progressExerciseOptions([base], logs).logged.map(e => e.id)), new Set([base.id, db.id]));
+});

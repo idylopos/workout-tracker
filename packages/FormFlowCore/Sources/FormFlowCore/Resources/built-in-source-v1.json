@@ -235,8 +235,8 @@
         },
         {
           "id": "chest-supported-row",
-          "name": "Chest-supported neutral-grip row",
-          "prescription": "3 × 6–10",
+          "name": "Chest-supported neutral-grip row (machine / legacy)",
+          "prescription": "3 × 6–10 · log machine setting",
           "sets": 3,
           "rest": 120,
           "measurement": "weight_reps",
@@ -768,6 +768,12 @@
       "watch": "Do not lift the chest off the pad, shrug, or jerk the weight.",
       "option": ""
     },
+    "chest-supported-db-row": {
+      "setup": "Lie chest-down on an incline bench and hold one dumbbell in each hand with a neutral grip. Record the weight of one dumbbell, not the combined weight.",
+      "action": "Pull the elbows back toward the hips, pause, and lower the dumbbells with control.",
+      "watch": "Keep the chest supported and avoid shrugging, jerking the weights, or pulling through shoulder discomfort.",
+      "option": ""
+    },
     "face-pull": {
       "setup": "Set the rope around upper-chest to face height and step back into light tension.",
       "action": "Pull toward the nose or forehead with elbows comfortably out, then return slowly.",
@@ -974,6 +980,15 @@
     }
   },
   "alternatives": {
+    "chest-supported-row": [
+      {
+        "id": "chest-supported-db-row",
+        "name": "Chest-supported neutral-grip dumbbell row",
+        "prescription": "3 × 6–10 · log kg per dumbbell (12.5 kg each = 12.5 kg)",
+        "sets": 3,
+        "measurement": "weight_reps"
+      }
+    ],
     "assisted-nordic": [
       {
         "id": "seated-or-lying-leg-curl",
