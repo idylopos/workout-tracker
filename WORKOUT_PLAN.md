@@ -329,10 +329,10 @@ work after each completed quality session; Saturday stays at 8–10 km easy. Beg
    - **Do:** Shift gently toward the planted foot for six controlled repetitions, keeping its knee aligned with the toes.
    - **Watch:** Use a shallow range and support the hands on a bench if balance or the knee feels uncertain.
 
-10. **Mobility A · Bridge leg lift** — 1 round · 6 alternating reps / side
+10. **Mobility A · Bridge leg lift** — 1 round · 6 alternating reps / side · keep knee bent; lift foot a few cm
    - Log as: Check-off only.
    - **Setup:** Lie on your back with knees bent, feet planted, and lift into a comfortable glute bridge.
-   - **Do:** Keep the pelvis level while alternately lifting one foot only a few centimetres for six repetitions per side.
+   - **Do:** Keep both knees bent. With the pelvis level, lift one foot a few centimetres off the floor, place it back down gently, then alternate. Repeat six times per side; do not straighten the raised leg.
    - **Watch:** This is a stability drill, not a stretch; lower the hips if the back arches or hamstrings cramp.
 
 11. **Mobility A · Seated good morning** — 1 round · 8 slow unloaded reps
