@@ -14,6 +14,8 @@ const files = [
   "lib.js",
   "progression.js",
   "load-picker.js",
+  "load-guidance.js",
+  "body-trends.js",
   "weekly-review.js",
   "review-contract.js",
   "review-storage.js",

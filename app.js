@@ -1,4 +1,6 @@
 import { loadReviewContext, mountLoadPicker } from "./load-picker.js";
+import { loadGuidance } from "./load-guidance.js";
+import { summarizeBodyMeasurements } from "./body-trends.js";
 import { mountReviewUi } from "./review-ui.js";
 import { reviewConfig } from "./review-config.js";
 import { mountMobileInputUi } from "./mobile-input.js";
@@ -1123,7 +1125,7 @@ function renderTrainingRules(day) {
   if (!hasStrength) return;
 
   setProgressionGuidance($("#strength-rule-effort"), STRENGTH_PROGRESSION.effort, "During each set");
-  setProgressionGuidance($("#strength-rule-load"), STRENGTH_PROGRESSION.load, "When to add weight");
+  setProgressionGuidance($("#strength-rule-load"), STRENGTH_PROGRESSION.load, "Build reps, then add weight");
   setProgressionGuidance($("#strength-rule-volume"), STRENGTH_PROGRESSION.volume, "Before adding sets");
 
   const sleep = latestSleepLog();
@@ -2183,22 +2185,51 @@ function createExerciseCard(exercise, index, savedExercise) {
 function renderNextSessionTarget(card) {
   const note = $(".next-session-note", card);
   if (!note) return;
+  for (const input of $$("[data-accepted-target]", card)) {
+    delete input.dataset.acceptedTarget;
+    input.placeholder = "";
+  }
   const { exerciseId, measurement, variantId, progressionStep } = card.dataset;
   const target = state.settings.nextSessionTargets?.[`${activePlan.id}:${exerciseId}`];
   const saved = state.workoutLogs[workoutLogKey(selectedDate)]?.exercises?.[exerciseId];
+  const rows = $$(".set-row", card);
+  const newerResult = target && Object.values(state.workoutLogs).some((log) => {
+    const exercise = log.exercises?.[exerciseId];
+    return log.date > target.sourceDate && log.date < selectedDate && (log.planId || "form-flow") === activePlan.id &&
+      exercise?.measurement === target.measurement && (exercise.variantId || exerciseId) === (target.variantId || exerciseId) &&
+      exercise.sets?.some((set) => set.completed);
+  });
   note.hidden = !target || Boolean(saved) || selectedDate <= target.sourceDate ||
     measurement !== target.measurement || (variantId || exerciseId) !== (target.variantId || exerciseId) ||
-    (Boolean(target.progressionStep) && Number(progressionStep) !== Number(target.progressionStep));
+    (Boolean(target.progressionStep) && Number(progressionStep) !== Number(target.progressionStep)) || Boolean(newerResult) ||
+    (Array.isArray(target.perSetReps) && rows.length !== target.perSetReps.length);
   if (note.hidden) return;
   note.textContent = `Next-session plan: ${target.title}. ${target.detail}`;
   if (!["weight", "assistance"].includes(target.field) || !Number.isFinite(target.value) || target.value < 0) return;
   note.textContent += " Check a set to log the suggested values, or enter your own.";
-  for (const input of $$("[data-field]", card)) {
-    const field = input.dataset.field;
-    if (field !== target.field && !(field === "reps" && target.reps)) continue;
-    input.dataset.acceptedTarget = field === "reps" ? target.reps : target.value;
-    input.placeholder = input.dataset.acceptedTarget;
-  }
+  rows.forEach((row, index) => {
+    const reps = Array.isArray(target.perSetReps) ? target.perSetReps[index] : target.reps;
+    for (const input of $$("[data-field]", row)) {
+      const field = input.dataset.field;
+      const value = field === target.field ? target.value : field === "reps" && Number.isInteger(reps) && reps > 0 ? reps : null;
+      if (value === null) continue;
+      input.dataset.acceptedTarget = String(value);
+      input.placeholder = input.dataset.acceptedTarget;
+    }
+  });
+}
+
+function renderLoadGuidance(card) {
+  const guide = $(".load-guidance", card);
+  if (!guide) return;
+  const copy = loadGuidance({
+    id: card.dataset.exerciseId,
+    name: card.dataset.exerciseName,
+    variantId: card.dataset.variantId,
+    measurement: card.dataset.measurement,
+  }, { builtIn: activePlan.id === BUILT_IN_PLAN.id });
+  guide.hidden = !copy;
+  $("p", guide).textContent = copy;
 }
 
 function renderSetRows(card, measurement, sets, options = {}) {
@@ -2212,6 +2243,7 @@ function renderSetRows(card, measurement, sets, options = {}) {
   sets.forEach((set, index) =>
     setList.append(createSetRow(measurement, index, set, Number(card.dataset.rest), rowOptions)),
   );
+  renderLoadGuidance(card);
   renderNextSessionTarget(card);
   updateCopyFirstSetButton(card, measurement);
 }
@@ -2434,7 +2466,10 @@ function createSetRow(measurement, index, values, restSeconds, options = {}) {
       });
     }
     const card = list.closest(".exercise-card");
-    if (card) updateCopyFirstSetButton(card, measurement);
+    if (card) {
+      renderNextSessionTarget(card);
+      updateCopyFirstSetButton(card, measurement);
+    }
     markWorkoutDirty();
     updateSessionProgress();
   });
@@ -2692,7 +2727,7 @@ function loadResponseFields(log) {
   });
   $(".recovery-return-note").textContent = log?.response?.readiness === "yes" ? "Recovery check saved: joints and usual energy are back to normal." :
     log?.response?.readiness === "no" ? "Recovery check saved: not back to normal yet. Keep the next session easier." :
-    "Log what you know now. We’ll ask about recovery at your next check-in. An evening update is optional.";
+    "Log what you know now; a blank response stays unknown. We’ll ask about recovery at your next check-in. Use the note for the joint or movement affected. An evening update is optional.";
 }
 
 function updateWarmupCount() {
@@ -3172,14 +3207,24 @@ function setBodyFormEntry(entry = null) {
 
 function renderBody() {
   const entries = [...state.bodyLogs].sort((a, b) => a.date.localeCompare(b.date));
+  const summary = summarizeBodyMeasurements(entries, toIsoDate());
   const formatMeasurement = (value, unit) => bodyMeasurementValue(value) === null
     ? "—" : `${numberFormatter.format(bodyMeasurementValue(value))} ${unit}`;
-  const latest = entries.at(-1);
-  const latestValues = latest ? [formatMeasurement(latest.weight, "kg"), formatMeasurement(latest.waist, "cm")]
-    .filter((value) => value !== "—").join(" · ") : "";
-  syncProgressDisclosure("body", entries.length > 0, entries.length
-    ? `Latest: ${formatDate(latest.date)}${latestValues ? ` · ${latestValues}` : ""}`
-    : "Optional · add a measurement");
+  const latestDates = [summary.latestWeight ? `Weight: ${formatDate(summary.latestWeight.date)}` : "Weight: not logged",
+    summary.latestWaist ? `Waist: ${formatDate(summary.latestWaist.date)}` : "Waist: not logged"];
+  syncProgressDisclosure("body", entries.length > 0, entries.length ? latestDates.join(" · ") : "Optional · add a measurement");
+  const current = summary.currentWeight;
+  const latestReading = (entry, unit) => entry
+    ? `${formatMeasurement(entry.value, unit)} · ${formatDate(entry.date, { year: "numeric", month: "short", day: "numeric" })}` : "Not logged";
+  const trendCopy = summary.weightChange === null
+    ? "Compare averages once each seven-day period has at least three readings. Missing days are not filled in."
+    : `${summary.weightChange > 0 ? "+" : ""}${numberFormatter.format(summary.weightChange)} kg compared with the previous seven days (${summary.previousWeight.count} readings). This is a weight trend, not a measure of body fat or muscle.`;
+  $("#body-trend-summary").innerHTML = `
+    <div class="body-average"><span>Last 7 days · ${current.count === 1 ? "single weight reading" : "average weight"}</span><strong>${formatMeasurement(current.average, "kg")}</strong>
+      <small>${current.count} ${current.count === 1 ? "reading" : "readings"} · ${formatDate(current.start)}–${formatDate(current.end)}</small></div>
+    <p class="progress-detail-copy">${escapeHtml(trendCopy)}</p>
+    <p class="body-latest"><span><strong>Last weight</strong> ${escapeHtml(latestReading(summary.latestWeight, "kg"))}</span>
+      <span><strong>Last waist</strong> ${escapeHtml(latestReading(summary.latestWaist, "cm"))}</span></p>`;
   $("#body-chart").closest(".mini-chart-wrap").classList.toggle("is-hidden", !entries.length);
   const list = $("#body-log-list");
   list.replaceChildren();

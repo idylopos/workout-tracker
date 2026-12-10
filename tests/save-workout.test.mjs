@@ -87,12 +87,13 @@ test("accepted targets are suggestions on matching rows and never create an actu
       "form-flow:press": { sourceDate: "2026-10-30", measurement: "weight_reps", field: "weight", value: 24, reps: 8 },
     } } },
     selectedDate: "2026-11-06", activePlan: { id: "form-flow" }, workoutLogKey: (day) => day,
-    $: () => note, $$: () => fields,
+    $: () => note, $$: (selector) => selector === ".set-row" ? [{ fields }] :
+      selector === "[data-accepted-target]" ? fields.filter(field => field.dataset.acceptedTarget !== undefined) : fields,
   });
   vm.runInContext(renderTarget, ctx);
   ctx.renderNextSessionTarget(card);
   assert.equal(note.hidden, false);
-  assert.deepEqual(fields.map((field) => field.dataset.acceptedTarget), [24, 8, undefined]);
+  assert.deepEqual(fields.map((field) => field.dataset.acceptedTarget), ["24", "8", undefined]);
   assert.deepEqual(fields.map((field) => field.value), ["", "", ""]);
   card.dataset.variantId = "fly";
   ctx.renderNextSessionTarget(card);
@@ -105,6 +106,6 @@ test("accepted targets are suggestions on matching rows and never create an actu
   fields.push({ dataset: { field: "weight" }, value: "" });
   ctx.renderNextSessionTarget(card);
   assert.equal(note.hidden, false);
-  assert.equal(fields.at(-1).placeholder, 24);
+  assert.equal(fields.at(-1).placeholder, "24");
   assert.equal(fields.at(-1).value, "");
 });

@@ -1359,6 +1359,15 @@ dialog.coaching-dialog {
 .next-session-entry p { margin-bottom: 0; }
 .recovery-return-note { padding: 0 20px; font-size: 15px; color: var(--ink-soft); }
 .next-session-note { padding: 12px; border: 1px solid var(--line); border-radius: 10px; font-size: 14px; }
+.load-guidance { margin: 10px 0; font-size: 13px; line-height: 1.5; }
+.load-guidance summary { cursor: pointer; font-weight: 700; }
+.load-guidance p { margin: 8px 0; color: var(--ink-soft); }
+.body-trend-summary { margin-bottom: 20px; }
+.body-average { display: grid; gap: 4px; padding: 14px; border: 1px solid var(--line); border-radius: 10px; }
+.body-average > strong { font-size: 26px; }
+.body-average > small { color: var(--ink-soft); }
+.body-latest { display: grid; gap: 6px; font-size: 13px; line-height: 1.5; }
+.body-latest strong { display: inline-block; min-width: 85px; }
 .response-scales > .response-question:first-child { grid-column: 1 / -1; }
 
 .progression-copy {

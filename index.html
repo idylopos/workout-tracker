@@ -235,7 +235,7 @@
                 <p class="response-description" data-response-description="painNext">No response selected.</p>
               </fieldset>
             </div>
-            <p class="recovery-return-note">Log what you know now. We’ll ask about recovery at your next check-in. An evening update is optional.</p>
+            <p class="recovery-return-note">Log what you know now; a blank response stays unknown. We’ll ask about recovery at your next check-in. Use the note for the joint or movement affected. An evening update is optional.</p>
             <label class="wide-label">
               <span>Optional note</span>
               <textarea id="session-notes" rows="2" placeholder="What changed, or why did you skip today?"></textarea>
@@ -431,6 +431,8 @@
                 <span id="body-details-status">Optional · add a measurement</span>
               </summary>
               <div class="progress-detail-content">
+              <div class="body-trend-summary" id="body-trend-summary" aria-live="polite"></div>
+              <p class="progress-detail-copy">For a useful weight trend, log several morning readings each week under similar conditions. Compare weekly averages; measure waist every few weeks in the same way.</p>
               <p class="progress-detail-copy" id="body-form-help">Log either measurement, or both. A blank field keeps any measurement already saved for that date.</p>
               <form class="inline-form" id="body-form">
                 <label><span>Date</span><input id="body-date" type="date" required /></label>
@@ -453,7 +455,7 @@
                 <span id="sleep-details-status">Add nightly sleep or a weekly average</span>
               </summary>
               <div class="progress-detail-content">
-              <p class="progress-detail-copy">Nightly check-ins update your recent-sleep insight. Manual weekly averages appear in this history only.</p>
+              <p class="progress-detail-copy">Aim for at least 7 hours of sleep. If your average is lower, try making 30–60 minutes more time available for sleep before adding training volume. Nightly check-ins update your recent-sleep insight; manual weekly averages appear in this history only.</p>
               <form class="inline-form sleep-form" id="sleep-form">
                 <label><span>Week of</span><input id="sleep-week" type="date" required /></label>
                 <label><span>Average / night</span><div class="unit-input"><input id="sleep-hours" type="number" min="0" max="24" step="0.1" inputmode="decimal" required /><span>hr</span></div></label>
@@ -736,6 +738,7 @@
             <div class="exercise-history-choices"></div>
           </section>
           <div class="previous-line" aria-live="polite"></div>
+          <details class="load-guidance" hidden><summary>How to record load</summary><p></p></details>
           <p class="next-session-note" hidden></p>
           <div class="set-list"></div>
           <div class="set-actions">
