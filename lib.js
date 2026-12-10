@@ -8,13 +8,13 @@ export const EXTRA_ACTIVITY_MEASUREMENTS = ["duration", "duration_calories", "di
 
 export const STRENGTH_PROGRESSION = {
   effort: "Finish compound working sets with 2–3 RIR and isolation working sets with 1–3 RIR. Stop earlier or reduce load when sets reach 0–1 RIR instead of the compound target; do not chase failure. Power, mobility, cardio, and pull-up work follow their own prescriptions. End jumps and swings before speed or landing quality deteriorates.",
-  load: "When every planned working set reaches the top of its rep range at the target RIR with stable technique and symptoms in two sessions, add the smallest available load and restart near the lower end of the range.",
+  load: "Build repetitions at the same load first: after a complete session with clean technique, the target RIR, and normal following-morning recovery, try one more total rep across the working sets. For example, 8/8/8 becomes 9/8/8, then 9/9/8. Stop sooner if the extra rep would use up your prescribed reserve. When every planned working set reaches the top of its rep range at the target RIR with stable technique and symptoms in two sessions, add the smallest available load and restart near the lower end of the range.",
   volume: "Full weekly targets are about 12–13 fractional chest sets, 12 direct lat/mid-back sets plus rear-delt work, and 3 direct dynamic rectus-abdominis sets. Do not add volume while establishing consistent effort and recovery. For newly added work, perform 2 sets on the first two exposures before using the full prescription.",
 };
 
 export const OPTIONAL_RECOVERY_RULE = {
   sleepHours: 7,
-  copy: "Keep optional Wednesday Zone 2 cardio, Saturday swimming, and Saturday accessory add-ons off by default until weekly average sleep is at least 7 hours and joints, legs, and usual energy have returned to baseline the following morning for two stable weeks. Then add only one optional item at a time. Monday HIIT remains planned, at least 6 hours after lifting. Record sleep, run RPE, and following-morning response; missing entries do not establish recovery. If performance repeatedly falls or recovery remains worse than usual, take an easier week: reduce strength working sets by roughly one-third to one-half, keep runs easy, pause progression, and temporarily ease or skip HIIT if needed. These are practical adjustment rules, not fixed medical thresholds.",
+  copy: "When sleep averages below 7 hours, try making 30–60 minutes more time available for sleep and hold training volume steady. Keep optional Wednesday Zone 2 cardio, Saturday swimming, and Saturday accessory add-ons off by default until weekly average sleep is at least 7 hours and joints, legs, and usual energy have returned to baseline the following morning for two stable weeks. Then add only one optional item at a time. Monday HIIT remains planned, at least 6 hours after lifting. Record sleep, run RPE, and following-morning response; missing entries do not establish recovery. If performance repeatedly falls or recovery remains worse than usual, take an easier week: reduce strength working sets by roughly one-third to one-half, keep runs easy, pause progression, and temporarily ease or skip HIIT if needed. These are practical adjustment rules, not fixed medical thresholds.",
 };
 
 export const RUN_QUALITY_PROGRESSION = {
@@ -400,7 +400,7 @@ export const EXERCISE_GUIDANCE = {
   ),
   "easy-run": guidance(
     "Begin with 5–10 minutes very easy and use a relaxed, natural stride.",
-    "Keep the effort conversational at RPE 2–4; walk breaks are allowed.",
+    "Keep the effort conversational at RPE 2–4: you should be able to speak comfortably in full sentences. Slow down or take walk breaks when needed.",
     "Reduce duration or pace if knee symptoms rise during the run or are worse the following morning.",
   ),
   "pelvic-floor": guidance(
@@ -1515,7 +1515,7 @@ export function summarizeProgressOverview(workoutLogs = {}, dailySleepLogs = [],
     insight = {
       tone: "attention",
       title: "Recent sleep is below your recovery guide",
-      body: `Your ${recentSleep.length}-night average is ${averageSleep.toFixed(1)} hours. Keep optional work conservative and reassess after more sleep data.`,
+      body: `Your ${recentSleep.length}-night average is ${averageSleep.toFixed(1)} hours. Try making 30–60 minutes more time available for sleep. Hold training volume steady and keep optional work conservative.`,
     };
   } else if (workouts > previousWorkouts) {
     const difference = workouts - previousWorkouts;

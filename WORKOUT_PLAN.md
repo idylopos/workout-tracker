@@ -44,11 +44,27 @@ Evidence: [acute stretching review](https://pubmed.ncbi.nlm.nih.gov/26642915/),
 ## Strength progression
 
 - **Working-set effort:** Finish compound working sets with 2–3 RIR and isolation working sets with 1–3 RIR. Stop earlier or reduce load when sets reach 0–1 RIR instead of the compound target; do not chase failure. Power, mobility, cardio, and pull-up work follow their own prescriptions. End jumps and swings before speed or landing quality deteriorates.
-- **Double progression:** When every planned working set reaches the top of its rep range at the target RIR with stable technique and symptoms in two sessions, add the smallest available load and restart near the lower end of the range.
+- **Double progression:** Build repetitions at the same load first: after a complete session with clean technique, the target RIR, and normal following-morning recovery, try one more total rep across the working sets. For example, 8/8/8 becomes 9/8/8, then 9/9/8. Stop sooner if the extra rep would use up your prescribed reserve. When every planned working set reaches the top of its rep range at the target RIR with stable technique and symptoms in two sessions, add the smallest available load and restart near the lower end of the range.
 - **Volume target:** Full weekly targets are about 12–13 fractional chest sets, 12 direct lat/mid-back sets plus rear-delt work, and 3 direct dynamic rectus-abdominis sets. Do not add volume while establishing consistent effort and recovery. For newly added work, perform 2 sets on the first two exposures before using the full prescription.
 - Use longer accessory rests when one minute causes a large repetition or technique drop; 75–90 seconds is appropriate.
 - Do not increase long-run distance, Thursday running intensity, lower-body lifting load, jump volume, and extra cardio
   at the same time. Change one major lower-body stressor at a time.
+
+### Record comparable measurements
+
+- **Dumbbells:** record kg per dumbbell for presses, curls, and dumbbell rows. With two dumbbells in split squats,
+  use kg per dumbbell; with other equipment, note what the number includes.
+- **Other loads:** use the working cable or machine stack reading, the plate load for landmine presses, and total
+  barbell/trap-bar load including the bar when its weight is known. If the bar weight is unknown, record plates only
+  and note that convention. Keep the same equipment and convention when comparing sessions.
+- **History:** older entries are not converted. If equipment or load notation changes, note it and establish a new
+  baseline before using previous loads to judge progress.
+- **Body measurements:** take several morning weight readings each week under similar conditions. Progress shows
+  the last seven days' average and reading count, with a comparison only when both seven-day periods have at least
+  three readings. Missing days stay missing. Weight trends do not establish changes in muscle or body fat.
+  Measure waist every few weeks in the same way; its latest date is shown separately from the latest weight.
+- **Joint response:** record symptoms during training and following-morning recovery. Blank responses stay unknown;
+  use the workout note to identify the joint or movement affected. Persistent or worsening symptoms need assessment.
 
 ### How the hypertrophy volume is counted
 
@@ -93,7 +109,7 @@ References: [NHS heel slides with bracing](https://msk-bexley.nhs.uk/conditions/
 
 ## Recovery gate for optional sessions
 
-Keep optional Wednesday Zone 2 cardio, Saturday swimming, and Saturday accessory add-ons off by default until weekly average sleep is at least 7 hours and joints, legs, and usual energy have returned to baseline the following morning for two stable weeks. Then add only one optional item at a time. Monday HIIT remains planned, at least 6 hours after lifting. Record sleep, run RPE, and following-morning response; missing entries do not establish recovery. If performance repeatedly falls or recovery remains worse than usual, take an easier week: reduce strength working sets by roughly one-third to one-half, keep runs easy, pause progression, and temporarily ease or skip HIIT if needed. These are practical adjustment rules, not fixed medical thresholds.
+When sleep averages below 7 hours, try making 30–60 minutes more time available for sleep and hold training volume steady. Keep optional Wednesday Zone 2 cardio, Saturday swimming, and Saturday accessory add-ons off by default until weekly average sleep is at least 7 hours and joints, legs, and usual energy have returned to baseline the following morning for two stable weeks. Then add only one optional item at a time. Monday HIIT remains planned, at least 6 hours after lifting. Record sleep, run RPE, and following-morning response; missing entries do not establish recovery. If performance repeatedly falls or recovery remains worse than usual, take an easier week: reduce strength working sets by roughly one-third to one-half, keep runs easy, pause progression, and temporarily ease or skip HIIT if needed. These are practical adjustment rules, not fixed medical thresholds.
 
 The sleep threshold is a readiness rule, not a guarantee. Sunday remains complete rest. When recovery is limited, skip
 Wednesday Zone 2 cardio and Saturday swimming, then Saturday face pulls and curls; the three-exercise Pull B base remains planned.
@@ -251,7 +267,7 @@ work after each completed quality session; Saturday stays at 8–10 km easy. Beg
 8. **Easy run** — Block 1: 30 min easy at RPE 2–4 · Block 2: 30–40 min easy + 4 × 20-sec relaxed strides
    - Log as: Distance + time.
    - **Setup:** Begin with 5–10 minutes very easy and use a relaxed, natural stride.
-   - **Do:** Keep the effort conversational at RPE 2–4; walk breaks are allowed.
+   - **Do:** Keep the effort conversational at RPE 2–4: you should be able to speak comfortably in full sentences. Slow down or take walk breaks when needed.
    - **Watch:** Reduce duration or pace if knee symptoms rise during the run or are worse the following morning.
 
 9. **Pelvic-floor routine** — 5 breaths; 8 × 5-sec holds with full relaxation; 8 quick contractions

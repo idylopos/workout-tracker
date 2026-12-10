@@ -66,6 +66,33 @@ function matchingDose(a, b) {
   return JSON.stringify(values(a)) === JSON.stringify(values(b));
 }
 
+function nextRepTarget(exercise) {
+  const plan = exercise?.coachingPlan;
+  const pullup = plan?.kind === "pullup" && [1, 2, 3].includes(Number(exercise.progressionStep));
+  if (!plan || (plan.kind !== "strength" && !pullup) ||
+    exercise.measurement !== (pullup ? "assisted_reps" : "weight_reps") ||
+    !Number.isInteger(plan.sets) || plan.sets < 1 ||
+    !Number.isInteger(plan.minReps) || !Number.isInteger(plan.maxReps) ||
+    plan.minReps < 1 || plan.maxReps <= plan.minReps ||
+    !Number.isFinite(plan.minRir) || plan.minRir < 0 ||
+    exercise.coaching?.technique !== "yes" || effort(exercise) === null || effort(exercise) < plan.minRir) return null;
+  const sets = exercise.sets || [];
+  if (sets.length !== plan.sets || sets.some((set) => !set.completed)) return null;
+  const field = pullup ? "assistance" : "weight";
+  const validNumber = (value) => ["number", "string"].includes(typeof value) &&
+    String(value).trim() !== "" && number(value) !== null;
+  if (sets.some((set) => !validNumber(set[field]) || Number(set[field]) < 0 ||
+    !validNumber(set.reps) || !Number.isInteger(Number(set.reps)) ||
+    Number(set.reps) < plan.minReps || Number(set.reps) > plan.maxReps)) return null;
+  const value = Number(sets[0][field]);
+  if (sets.some((set) => Number(set[field]) !== value)) return null;
+  const perSetReps = sets.map((set) => Number(set.reps));
+  const fewestReps = Math.min(...perSetReps);
+  if (fewestReps >= plan.maxReps) return null;
+  perSetReps[perSetReps.indexOf(fewestReps)] += 1;
+  return { field, value, perSetReps };
+}
+
 export function progressionAdvice(log, exerciseId, history, today) {
   const exercise = log?.exercises?.[exerciseId];
   const plan = exercise?.coachingPlan;
@@ -110,7 +137,13 @@ export function progressionAdvice(log, exerciseId, history, today) {
   }
   if (readiness === "unknown") return result("pending", "Recovery check pending", "Your answers are saved. We’ll suggest the next step after your recovery check.");
   const current = performance(exercise);
-  if (!current.qualified) return result("repeat", "Keep the same difficulty", current.reason);
+  if (!current.qualified) {
+    const target = nextRepTarget(exercise);
+    if (target) return result("repeat", `Build one rep at the same ${target.field === "assistance" ? "assistance" : "load"}`,
+      `Keep the same ${target.field === "assistance" ? "assistance" : "load"} and aim for ${target.perSetReps.join(" / ")} reps — one extra rep in total. Leave at least ${plan.minRir} reps in reserve; stop sooner if another rep would take you below that reserve.`,
+      { perSetReps: target.perSetReps });
+    return result("repeat", "Keep the same difficulty", current.reason);
+  }
   const earlier = Object.values(history || {}).filter((candidate) => candidate.date < log.date &&
     (candidate.planId || "form-flow") === (log.planId || "form-flow") && candidate.exercises?.[exerciseId]);
   const prior = earlier.sort((a, b) => b.date.localeCompare(a.date))[0];
@@ -131,6 +164,16 @@ export function nextSessionTarget(log, exerciseId, advice, enteredLoad = "") {
   const values = exercise.sets.filter((set) => set.completed).map((set) =>
     field === "assistance" && exercise.measurement === "reps" ? 0 : number(set[field]));
   const load = number(enteredLoad);
+  let repTarget = null;
+  if (advice.perSetReps !== undefined) {
+    repTarget = nextRepTarget(exercise);
+    const symptoms = ["painDuring", "painLater", "painNext"]
+      .map((key) => normalizeResponseRating(log.response?.[key], log.response?.scaleVersion));
+    if (!repTarget || advice.action !== "repeat" || advice.nextStep || advice.nextStage ||
+      recoveryReadiness(log.response) !== "yes" || symptoms.some((value) => value !== "" && value > 1) ||
+      (load !== null && load !== repTarget.value) ||
+      JSON.stringify(advice.perSetReps) !== JSON.stringify(repTarget.perSetReps)) return null;
+  }
   if ((["increase", "reduce"].includes(advice.action) || advice.nextStep === 3) && exercise.coachingPlan.kind !== "run") {
     if (load === null || load < 0 || values.some((value) => value === null)) return null;
     if (advice.action === "increase" && load <= Math.max(...values)) return null;
@@ -144,5 +187,6 @@ export function nextSessionTarget(log, exerciseId, advice, enteredLoad = "") {
     detail: advice.detail, ...(load !== null ? { field, value: load } : advice.nextStep === 2 && values.every((value) => value !== null)
       ? { field, value: Math.max(...values) } : {}),
     ...(advice.action === "increase" ? { reps: exercise.coachingPlan.minReps } : {}),
+    ...(repTarget || {}),
   };
 }

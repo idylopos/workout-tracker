@@ -142,6 +142,22 @@ Evidence: [acute stretching review](https://pubmed.ncbi.nlm.nih.gov/26642915/),
 - Do not increase long-run distance, Thursday running intensity, lower-body lifting load, jump volume, and extra cardio
   at the same time. Change one major lower-body stressor at a time.
 
+### Record comparable measurements
+
+- **Dumbbells:** record kg per dumbbell for presses, curls, and dumbbell rows. With two dumbbells in split squats,
+  use kg per dumbbell; with other equipment, note what the number includes.
+- **Other loads:** use the working cable or machine stack reading, the plate load for landmine presses, and total
+  barbell/trap-bar load including the bar when its weight is known. If the bar weight is unknown, record plates only
+  and note that convention. Keep the same equipment and convention when comparing sessions.
+- **History:** older entries are not converted. If equipment or load notation changes, note it and establish a new
+  baseline before using previous loads to judge progress.
+- **Body measurements:** take several morning weight readings each week under similar conditions. Progress shows
+  the last seven days' average and reading count, with a comparison only when both seven-day periods have at least
+  three readings. Missing days stay missing. Weight trends do not establish changes in muscle or body fat.
+  Measure waist every few weeks in the same way; its latest date is shown separately from the latest weight.
+- **Joint response:** record symptoms during training and following-morning recovery. Blank responses stay unknown;
+  use the workout note to identify the joint or movement affected. Persistent or worsening symptoms need assessment.
+
 ### How the hypertrophy volume is counted
 
 - **Chest:** 15 chest-related working sets, approximately 12–13 fractional sets when each landmine-press set is counted

@@ -46,6 +46,9 @@ Under **Progress → Weight or waist**, save either measurement independently or
 for an existing date keeps any value left blank. Missing measurements appear as a dash in history and are omitted
 from the chart; partial entries are included in JSON backups. Choose **Edit** beside a recent entry to correct its
 weight or waist, then **Update measurements**. **Cancel** leaves the saved entry as it was.
+The panel shows a seven-day weight average with its reading count and independently dated latest weight and waist.
+It compares adjacent seven-day averages only when both contain at least three readings; missing days stay missing.
+For consistent tracking, use similar morning weigh-in conditions and measure waist every few weeks.
 
 Changes on the Today screen are automatically saved as a local draft. If the browser reloads or discards the tab,
 the draft will be restored. Passphrase protection is optional under **Data**. When enabled, drafts and records are
@@ -83,6 +86,8 @@ or measurement resets the button to **Use last**.
 
 Every built-in exercise includes a collapsible **Quick form guide** covering setup, execution, the main thing to watch,
 and a substitute when appropriate. Folder-based plans can provide the same guidance in `plan.json`.
+Load-based exercises also show **How to record load**, with equipment-specific conventions for built-in exercises.
+Old loads are never converted; compare sessions using the same equipment and load convention.
 Exercises with a substitute advertise **alternative available** in the guide header. Assisted Nordic hamstrings also
 show an **Alternatives** button for logging machine curls, slider/stability-ball curls, or bridge walkouts without
 replacing the planned exercise or rewriting earlier logs. Friday uses Bird Dog by default. When hands-and-knees support bothers
@@ -114,6 +119,10 @@ in the next workout. Checking a set records the suggestions
 in its blank fields and keeps any values you entered. Load changes require an equipment-appropriate value
 from the user. Past results are preserved. These suggestions do not automate
 Block 2 quality-run programming or custom folder plans.
+Below the top of a rep range, a complete session with clean technique, enough reserve, and normal recovery can suggest
+one more total rep at the same load or assistance, such as 8/8/8 → 9/8/8. The accepted target gives each set its own
+rep suggestion. Stop sooner when the extra rep would use up the prescribed reserve. Incomplete sessions, mixed loads,
+or missing recovery/effort do not qualify for this rep increase.
 
 The web Next Session review shows completed working-set loads and up to five recent matching workouts beside the next-load choice.
 Use the slider, ± buttons, a past-load button, or direct entry; adjust the step to match your equipment.

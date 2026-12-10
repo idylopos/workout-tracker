@@ -180,3 +180,123 @@ test("legacy unassisted reps can accept an assisted reduction without rewriting 
   assert.equal(target.value, 10);
   assert.equal(log.exercises.pullup.measurement, "reps");
 });
+
+test("rep progression adds one total rep to the lowest set without advancing load", () => {
+  const log = lift();
+  const exercise = log.exercises.bench;
+  const before = structuredClone(log);
+  for (const [reps, expected] of [
+    [[8, 8, 8], [9, 8, 8]],
+    [[9, 8, 8], [9, 9, 8]],
+    [[10, 10, 9], [10, 10, 10]],
+  ]) {
+    exercise.sets.forEach((set, index) => { set.reps = reps[index]; });
+    const advice = progressionAdvice(log, "bench", { prior: lift("2026-09-01") }, today);
+    assert.equal(advice.action, "repeat");
+    assert.deepEqual(advice.perSetReps, expected);
+    assert.match(advice.detail, /same load/);
+    assert.match(advice.detail, /at least 2 reps in reserve/);
+    assert.match(advice.detail, /stop sooner/);
+    const target = nextSessionTarget(log, "bench", advice);
+    assert.equal(target.field, "weight");
+    assert.equal(target.value, 20);
+    assert.deepEqual(target.perSetReps, expected);
+    assert.equal(target.reps, undefined);
+    target.perSetReps[0] = 99;
+    assert.deepEqual(advice.perSetReps, expected);
+    assert.deepEqual(exercise.sets.map((set) => set.reps), reps);
+  }
+  assert.equal(log.response.readiness, before.response.readiness);
+  assert.deepEqual(exercise.sets.map((set) => set.weight), before.exercises.bench.sets.map((set) => set.weight));
+});
+
+test("assisted rep progression preserves assistance and the two-session step gate", () => {
+  for (const step of [2, 3]) {
+    const log = pullup("2026-09-05", step);
+    log.exercises.pullup.sets[2].reps = 7;
+    const advice = progressionAdvice(log, "pullup", { prior: pullup("2026-09-02", step) }, today);
+    assert.equal(advice.action, "repeat");
+    assert.deepEqual(advice.perSetReps, [8, 8, 8]);
+    assert.match(advice.detail, /same assistance/);
+    assert.equal(advice.nextStep, undefined);
+    const target = nextSessionTarget(log, "pullup", advice);
+    assert.equal(target.field, "assistance");
+    assert.equal(target.value, 23);
+    assert.equal(target.progressionStep, step);
+  }
+  const fixed = pullup("2026-09-05", 1);
+  fixed.exercises.pullup.coachingPlan = { kind: "pullup", sets: 3, minReps: 5, maxReps: 5, minRir: 2 };
+  fixed.exercises.pullup.sets.forEach((set) => { set.reps = 5; set.rir = 2; });
+  assert.equal(progressionAdvice(fixed, "pullup", {}, today).perSetReps, undefined);
+  const singles = pullup("2026-09-05", 4);
+  singles.exercises.pullup.sets[2].reps = 7;
+  assert.equal(progressionAdvice(singles, "pullup", {}, today).perSetReps, undefined);
+});
+
+test("rep targets require complete valid sets, known effort, clean technique and recovery", () => {
+  const changes = [
+    (log) => { log.exercises.bench.sets[2].completed = false; },
+    (log) => { log.exercises.bench.sets.push({ ...log.exercises.bench.sets[0], completed: false }); },
+    (log) => { log.exercises.bench.sets[2].weight = 15; },
+    (log) => { log.exercises.bench.sets[2].weight = ""; },
+    (log) => { log.exercises.bench.sets[2].weight = -1; },
+    (log) => { log.exercises.bench.sets[2].weight = true; },
+    (log) => { log.exercises.bench.sets[2].reps = ""; },
+    (log) => { log.exercises.bench.sets[2].reps = 5; },
+    (log) => { log.exercises.bench.sets[2].reps = 11; },
+    (log) => { log.exercises.bench.sets[2].reps = 8.5; },
+    (log) => { log.exercises.bench.sets[2].rir = ""; },
+    (log) => { log.exercises.bench.sets[2].rir = 1; },
+    (log) => { log.exercises.bench.coaching.technique = "unknown"; },
+    (log) => { log.exercises.bench.coachingPlan.maxReps = 5; },
+    (log) => { log.response.readiness = "unknown"; },
+    (log) => { log.response.readiness = "no"; },
+    (log) => { log.response = {}; },
+    (log) => { log.response = { readiness: "yes", scaleVersion: 2, painDuring: 2 }; },
+    (log) => { log.date = today; },
+  ];
+  changes.forEach((change, index) => {
+    const log = lift();
+    log.exercises.bench.sets.forEach((set) => { set.reps = 8; });
+    change(log);
+    assert.equal(progressionAdvice(log, "bench", {}, today).perSetReps, undefined, `case ${index}`);
+  });
+  const mixed = pullup("2026-09-05");
+  mixed.exercises.pullup.sets[2].reps = 7;
+  mixed.exercises.pullup.sets[2].assistance = 27;
+  assert.equal(progressionAdvice(mixed, "pullup", {}, today).perSetReps, undefined);
+});
+
+test("accepting rep targets rejects edited targets, stale effort, or simultaneous load changes", () => {
+  const log = lift();
+  log.exercises.bench.sets.forEach((set) => { set.reps = 8; });
+  const advice = progressionAdvice(log, "bench", {}, today);
+  for (const perSetReps of [[10, 8, 8], [9, 9, 9], [9, 8], ["9", 8, 8], null]) {
+    assert.equal(nextSessionTarget(log, "bench", { ...advice, perSetReps }), null);
+  }
+  assert.equal(nextSessionTarget(log, "bench", { ...advice, action: "increase" }, "22.5"), null);
+  assert.equal(nextSessionTarget(log, "bench", { ...advice, nextStep: 2 }), null);
+  assert.equal(nextSessionTarget(log, "bench", advice, "22.5"), null);
+  log.response.readiness = "unknown";
+  assert.equal(nextSessionTarget(log, "bench", advice), null);
+  log.response = { readiness: "yes", scaleVersion: 2, painLater: 2 };
+  assert.equal(nextSessionTarget(log, "bench", advice), null);
+  log.response = { readiness: "yes" };
+  log.exercises.bench.sets[0].rir = 1;
+  assert.equal(nextSessionTarget(log, "bench", advice), null);
+});
+
+test("per-set targets survive backup restore without modifying completed results", () => {
+  const log = lift();
+  log.exercises.bench.sets.forEach((set) => { set.reps = 8; });
+  const before = structuredClone(log);
+  const advice = progressionAdvice(log, "bench", {}, today);
+  const target = nextSessionTarget(log, "bench", advice);
+  const state = createDefaultState();
+  state.workoutLogs[log.date] = log;
+  state.settings.nextSessionTargets = { "form-flow:bench": target };
+  const restored = validateBackup(JSON.parse(JSON.stringify(state)));
+  assert.equal(restored.valid, true);
+  assert.deepEqual(restored.state.settings.nextSessionTargets["form-flow:bench"].perSetReps, [9, 8, 8]);
+  assert.deepEqual(log, before);
+});
