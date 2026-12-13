@@ -11,6 +11,7 @@ import {
   countQualifiedLongRuns,
   createDefaultState,
   dateToDayKey,
+  dayForBlock,
   evaluateLongRunProgress,
   findPreviousExerciseLog,
   findPreviousSession,
@@ -312,6 +313,57 @@ test("evaluates long-run readiness from target, RPE, and next-morning response",
   assert.equal(repeat.status, "repeat");
 });
 
+test("long-run effort may use a conversational answer, but never overrides a hard effort", () => {
+  const evaluate = (rpe, conversational) => evaluateLongRunProgress({
+    exercises: {
+      "long-run": { sets: [{ completed: true, distance: 10, rpe }], coaching: { conversational } },
+    },
+    response: { readiness: "yes" },
+  }, "10 km");
+
+  for (const missing of [null, undefined, "", " ", "invalid"]) {
+    assert.equal(evaluate(missing, "unknown").status, "pending");
+    assert.equal(evaluate(missing).status, "pending");
+    assert.equal(evaluate(missing, "yes").status, "ready");
+    assert.equal(evaluate(missing, "yes").rpe, null);
+    assert.equal(evaluate(missing, "no").status, "repeat");
+  }
+  assert.equal(evaluate(3, "no").status, "repeat");
+  assert.equal(evaluate("4", "unknown").status, "ready");
+  assert.equal(evaluate(5, "yes").status, "repeat");
+});
+
+test("long-run qualification checks effort across completed sets only", () => {
+  const sets = [
+    { completed: true, distance: 10, rpe: 3 },
+    { completed: false, distance: 11, rpe: 7 },
+  ];
+  const log = { exercises: { "long-run": { sets } }, response: { readiness: "yes" } };
+  assert.equal(evaluateLongRunProgress(log, "10 km").status, "ready");
+  assert.equal(evaluateLongRunProgress(log, "11 km").status, "repeat");
+  sets[1] = { completed: true, distance: 1, rpe: 6 };
+  assert.equal(evaluateLongRunProgress(log, "10 km").status, "repeat");
+  sets[1].rpe = null;
+  assert.equal(evaluateLongRunProgress(log, "10 km").status, "pending");
+});
+
+test("rising symptoms prevent long-run advancement and 10 km qualification despite normal next-day recovery", () => {
+  const run = { sets: [{ completed: true, distance: 10, rpe: 3 }] };
+  const evaluate = (response) => {
+    const log = { exercises: { "long-run": run }, response: { readiness: "yes", scaleVersion: 2, ...response } };
+    const result = evaluateLongRunProgress(log, "10 km");
+    assert.equal(countQualifiedLongRuns({ log }), result.status === "ready" ? 1 : 0);
+    return result;
+  };
+  assert.equal(evaluate({ painDuring: 1, painLater: 1 }).status, "ready");
+  assert.equal(evaluate({ painDuring: 2 }).status, "repeat");
+  assert.equal(evaluate({ painLater: 2 }).status, "repeat");
+  assert.equal(evaluate({ painLater: 4, scaleVersion: 1 }).status, "repeat");
+  assert.equal(evaluate({ painDuring: 3 }).status, "pending");
+  assert.match(evaluate({ painLater: 4 }).reason, /assessment/i);
+  assert.equal(evaluate({ painNext: 2 }).status, "repeat");
+});
+
 test("requires two separately qualified 10 km runs before Block 2", () => {
   const qualified = (date) => ({
     date,
@@ -323,8 +375,11 @@ test("requires two separately qualified 10 km runs before Block 2", () => {
     },
     response: { scaleVersion: 2, painNext: 1 },
   });
-  assert.equal(countQualifiedLongRuns({ first: qualified("2026-08-01") }), 1);
-  assert.equal(countQualifiedLongRuns({ first: qualified("2026-08-01"), second: qualified("2026-08-15") }), 2);
+  const logs = { first: qualified("2026-08-01"), second: qualified("2026-08-15") };
+  assert.equal(countQualifiedLongRuns(logs, 10, "long-run", "2026-08-15"), 1);
+  assert.equal(countQualifiedLongRuns(logs, 10, "long-run", "2026-08-16"), 2);
+  logs.second.response.readinessCheckedOn = "2026-08-15";
+  assert.equal(countQualifiedLongRuns(logs, 10, "long-run", "2026-08-16"), 1);
 });
 
 test("maps legacy 0–10 pain logs to the descriptive five-level scale", () => {
@@ -398,7 +453,31 @@ test("keeps encrypted workout drafts during state normalization", () => {
   assert.deepEqual(state.workoutDrafts["2026-07-31"], draft);
 });
 
-test("preserves chest and back volumes while using low-fatigue Friday core work", () => {
+test("the speed block replaces optional bike intervals, keeps prior rides editable and eases Legs B", () => {
+  const plan = { id: "form-flow", days: WEEK_PLAN };
+  const base = dayForBlock(plan, "monday", 1);
+  const speed = dayForBlock(plan, "monday", 2);
+  const ride = (day) => day.exercises.find((exercise) => exercise.id === "bicycle-hiit");
+  assert.equal(ride(base).optional, true);
+  assert.equal(ride(speed), undefined);
+  assert.equal(speed.focus, "Legs A");
+  assert.equal(speed.exercises.find((exercise) => exercise.id === "squat-jump").optional, true);
+  assert.match(base.warmup.join(" "), /Squat-jump practice .*after 2 symptom-stable weeks/);
+  const previous = { exercises: { "bicycle-hiit": { sets: [{ minutes: 36 }] } } };
+  assert.equal(ride(dayForBlock(plan, "monday", 2, previous)), ride(base));
+  assert.equal(dayForBlock({ ...plan, id: "custom" }, "monday", 2), base);
+  for (const block of [1, 2]) {
+    const { exercises } = dayForBlock(plan, "thursday", block);
+    const swing = exercises.find((exercise) => exercise.id === "kettlebell-swing");
+    assert.equal(swing.sets, 2);
+    assert.match(swing.prescription, /2 × 8–10/);
+    assert.equal(Boolean(swing.optional), block === 2);
+    assert.equal(exercises.find((exercise) => exercise.id === "barbell-hip-thrust").sets, block === 2 ? 2 : 3);
+  }
+  assert.equal(dayForBlock(plan, "sunday", 2).exercises.length, 0);
+});
+
+test("counts the starting pull-up step on both days and keeps Friday core work low-fatigue", () => {
   const tuesday = WEEK_PLAN.tuesday.exercises;
   const wednesday = WEEK_PLAN.wednesday.exercises;
   const friday = WEEK_PLAN.friday.exercises;
@@ -437,7 +516,7 @@ test("preserves chest and back volumes while using low-fatigue Friday core work"
     saturday.find((exercise) => exercise.id === "one-arm-cable-row").sets +
     saturday.find((exercise) => exercise.id === "db-pullover").sets;
   assert.equal(fractionalChestSets, 12.5);
-  assert.equal(directBackSets, 12);
+  assert.equal(directBackSets, 13);
   assert.equal(
     tuesday.find((exercise) => exercise.id === "kneeling-cable-crunch").sets +
       friday.find((exercise) => exercise.id === "bird-dog").sets,

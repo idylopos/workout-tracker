@@ -27,6 +27,7 @@ import {
   createDefaultState,
   countQualifiedLongRuns,
   dateToDayKey,
+  dayForBlock,
   evaluateLongRunProgress,
   exercisesForSavedWorkout,
   eveningCheckInItems,
@@ -92,7 +93,7 @@ const RUNNING_PHASES = {
   1: {
     number: "BLOCK 1",
     title: "Build to a comfortable 10 km",
-    copy: "Stay here until two 10 km runs are completed at RPE 4 or below with a Comfortable or Mild following-morning response.",
+    copy: "Complete two 10 km runs at RPE 4 or below with stable symptoms and normal recovery the next morning. If RPE is missing, confirm conversational effort.",
     points: [
       ["Tuesday", "30 min easy · RPE 2–4"],
       ["Thursday", "Morning easy run 25–35 min · evening Legs B"],
@@ -102,7 +103,7 @@ const RUNNING_PHASES = {
   2: {
     number: "BLOCK 2",
     title: "Improve your comfortable 10 km",
-    copy: "Start after two qualified 10 km runs. Keep most running easy and alternate completed Thursday quality sessions.",
+    copy: "Start after two qualified 10 km runs. Keep most running easy. Alternate Thursday tempo and intervals in place of Monday HIIT.",
     points: [
       ["Tuesday", "30–40 min easy + 4 × 20-sec strides"],
       ["Thursday", "Start Tempo 3 × 6 min / Intervals 6 × 2 min · progress after 2 stable exposures"],
@@ -166,7 +167,7 @@ const PROGRESSION_HIGHLIGHTS = [
   "every planned working set", "top of its rep range", "in two sessions",
   "add the smallest available load", "Do not add volume", "2 sets on the first two exposures",
   "off by default", "at least 7 hours", "two stable weeks", "only one optional item at a time",
-  "Monday HIIT remains planned", "at least 6 hours after lifting", "take an easier week",
+  "Monday HIIT is optional in Block 1", "at least 6 hours after lifting", "take an easier week",
   "one-third to one-half", "keep runs easy", "pause progression",
   "two 10 km runs", "two qualified 10 km runs", "RPE 4 or below",
   "Comfortable or Mild following-morning response", "Keep most running easy",
@@ -744,10 +745,10 @@ function qualifiedTenKmRuns() {
   return countQualifiedLongRuns(activeWorkoutLogs(), 10, longRunExerciseId());
 }
 
-function latestSleepLog() {
-  return summarizeWeeklySleep(state.sleepLogs, state.dailySleepLogs)
-    .filter((entry) => entry?.week && entry.week <= selectedDate && Number.isFinite(Number(entry.hours)))
-    .sort((a, b) => b.week.localeCompare(a.week))[0] || null;
+function selectedWeekSleep() {
+  const week = toIsoDate(startOfWeek(new Date(`${selectedDate}T12:00:00`)));
+  return summarizeWeeklySleep(state.sleepLogs, state.dailySleepLogs.filter((entry) => entry.date <= selectedDate))
+    .find((entry) => entry.week === week && Number.isFinite(Number(entry.hours)));
 }
 
 function dailyCheckInRecord(date = toIsoDate()) {
@@ -817,7 +818,7 @@ function dailyCheckInSummary() {
   } else if (stable && !hasSleep) {
     guidance = "Your joints are at baseline. Use your sleep and usual energy to make the final call.";
   } else if (!hasRecovery && hasSleep && sleepOkay) {
-    guidance = "Sleep meets the first recovery gate. Check your joints, legs, and usual energy before optional work.";
+    guidance = "One night is only part of the picture. Check two weeks of sleep and morning recovery before optional work.";
   } else if ((hasSleep && !sleepOkay) || (hasRecovery && !stable)) {
     guidance = "Consider keeping optional work off and adjusting today's session to how you feel.";
   }
@@ -1128,21 +1129,17 @@ function renderTrainingRules(day) {
   setProgressionGuidance($("#strength-rule-load"), STRENGTH_PROGRESSION.load, "Build reps, then add weight");
   setProgressionGuidance($("#strength-rule-volume"), STRENGTH_PROGRESSION.volume, "Before adding sets");
 
-  const sleep = latestSleepLog();
+  const sleep = selectedWeekSleep();
   const gate = $("#recovery-gate");
-  const hours = Number(sleep?.hours);
-  const sleepReady = sleep && hours >= OPTIONAL_RECOVERY_RULE.sleepHours;
-  gate.dataset.status = sleepReady ? "ready" : "hold";
-  $("#recovery-gate-title").textContent = sleepReady
-    ? `${numberFormatter.format(hours)} h/night · sleep gate met`
-    : sleep
-      ? `${numberFormatter.format(hours)} h/night · keep optional work off`
-      : "No weekly sleep logged · default to recovery";
-  setProgressionGuidance($("#recovery-gate-copy"), sleepReady
-    ? "Sleep meets the first gate. Add only one optional session when joints, legs, and usual energy have also been stable the following morning for two weeks."
-    : OPTIONAL_RECOVERY_RULE.copy
-      .replace(" Monday HIIT", "\n\nMonday HIIT")
-      .replace(" If performance", "\n\nIf performance"));
+  const hold = !sleep || sleep.hours < OPTIONAL_RECOVERY_RULE.sleepHours;
+  gate.dataset.status = hold ? "hold" : "review";
+  const period = sleep?.source === "weekly" ? "weekly average" : `${sleep?.nights} night${sleep?.nights === 1 ? "" : "s"}`;
+  $("#recovery-gate-title").textContent = sleep
+    ? `${numberFormatter.format(sleep.hours)} h/night (${period}) · ${hold ? "keep optional work off" : "check two weeks of recovery"}`
+    : "No sleep logged this week · check recovery first";
+  setProgressionGuidance($("#recovery-gate-copy"), OPTIONAL_RECOVERY_RULE.copy
+    .replace(" Monday HIIT", "\n\nMonday HIIT")
+    .replace(" If sleep", "\n\nIf sleep"));
 }
 
 function coachingPlanFor(card, exerciseLog) {
@@ -1372,8 +1369,8 @@ function renderToday() {
   draftSaveTimer = null;
   workoutDirty = false;
   const dayKey = dateToDayKey(selectedDate);
-  const day = activePlan.days[dayKey];
   const log = currentLog();
+  const day = dayForBlock(activePlan, dayKey, state.settings.block, log);
 
   els.trainingDate.value = selectedDate;
   els.todayKicker.textContent = selectedDate === toIsoDate() ? "TODAY’S WORK" : formatDate(selectedDate, {
@@ -1452,6 +1449,9 @@ function renderWarmup(day, log) {
   day.warmup.forEach((item, index) => {
     const label = document.createElement("label");
     label.className = "check-row";
+    if (activePlan.id === BUILT_IN_PLAN.id && /^(Squat-jump practice|Swim|Light kettlebell swing) ·/.test(item)) {
+      label.dataset.optional = "";
+    }
     if (/^(Light kettlebell (deadlift|swing)|Trap-bar ramp) ·/.test(item)) label.dataset.hingeWarmup = "";
     label.innerHTML = `
       <input type="checkbox" data-warmup-index="${index}" ${checked[index] ? "checked" : ""} />
@@ -2047,11 +2047,8 @@ function openExerciseHistory(card, exercise) {
 }
 
 function createExerciseCard(exercise, index, savedExercise) {
-  if (activePlan.id === BUILT_IN_PLAN.id && Number(state.settings.block) === 2) {
-    if (exercise.id === "barbell-hip-thrust") exercise = { ...exercise, sets: 2 };
-    if (exercise.id === "kettlebell-swing") exercise = { ...exercise, optional: true };
-  }
   const card = $("#exercise-template").content.firstElementChild.cloneNode(true);
+  if (exercise.optional) card.dataset.optional = "";
   const pullupStep =
     exercise.progression === "pullup"
       ? getPullupStep(savedExercise?.progressionStep ?? state.settings.pullupStep)
@@ -2731,7 +2728,8 @@ function loadResponseFields(log) {
 }
 
 function updateWarmupCount() {
-  const inputs = $$(".check-row:not(.is-hidden) [data-warmup-index]", els.warmupList);
+  const inputs = $$(".check-row:not(.is-hidden) [data-warmup-index]", els.warmupList)
+    .filter((input) => input.checked || !input.closest("[data-optional]"));
   const complete = inputs.filter((input) => input.checked).length;
   els.warmupCount.textContent = `${complete} / ${inputs.length}`;
   updateSessionProgress();
@@ -2739,7 +2737,8 @@ function updateWarmupCount() {
 
 function updateSessionProgress() {
   const checks = [
-    ...$$(".exercise-card:not(.is-hidden) .set-row:not(.is-hidden) .set-done input", els.exerciseList),
+    ...$$(".exercise-card:not(.is-hidden) .set-row:not(.is-hidden) .set-done input", els.exerciseList)
+      .filter((input) => input.checked || !input.closest("[data-optional]")),
     ...$$(".set-done input", els.extraActivityList),
   ];
   const completed = checks.filter((check) => check.checked).length;
@@ -2797,7 +2796,7 @@ function renderWeek() {
   const grid = $("#week-grid");
   grid.replaceChildren();
   DAY_KEYS.forEach((dayKey, index) => {
-    const day = activePlan.days[dayKey];
+    const day = dayForBlock(activePlan, dayKey, state.settings.block);
     const date = toIsoDate(addDays(base, index));
     const log = state.workoutLogs[workoutLogKey(date)];
     const kind = workoutRecordKind(log);
@@ -2953,11 +2952,12 @@ function renderLongRunRoadmap() {
       <p>${escapeHtml(evaluation.reason)}</p>
       <div class="long-run-stage-facts">
         <span><small>Latest result</small><strong>${escapeHtml(actual)}</strong></span>
-        <span><small>Advance when</small><strong>Target at RPE ≤4 + stable morning response</strong></span>
+        <span><small>Advance when</small><strong>Easy target distance, stable symptoms and normal morning recovery</strong></span>
       </div>
       <div class="long-run-stage-actions">${action}</div>
       <small class="long-run-stage-note">
-        Record “Following morning” in Session response. The app recommends; you retain the final decision.
+        Use RPE 4 or below, or confirm conversational effort if RPE is missing. Answer the next morning’s check-in.
+        After a break, compare the target with your longest run in the past 30 days before advancing.
       </small>
     </article>
   `;
@@ -3637,7 +3637,7 @@ function bindEvents() {
       activePlan.id === BUILT_IN_PLAN.id &&
       qualifiedTenKmRuns() < 2 &&
       !window.confirm(
-        `Block 2 is recommended after two 10 km runs at RPE 4 or below with a Comfortable or Mild following-morning response. You currently have ${qualifiedTenKmRuns()} of 2. Switch anyway?`,
+        `Block 2 is recommended after two easy 10 km runs with stable symptoms and normal recovery the next morning. You currently have ${qualifiedTenKmRuns()} of 2. Switch anyway?`,
       )
     ) {
       return;

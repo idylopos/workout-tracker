@@ -1,15 +1,15 @@
 {
   "version": 1,
-  "source": "lib.js built-in revision 5",
+  "source": "lib.js built-in revision 6",
   "week": {
     "monday": {
       "label": "Monday",
       "short": "MON",
-      "focus": "Legs A + bicycle HIIT",
-      "kicker": "Strength · power · intervals",
-      "estimate": "70–90 min + later HIIT",
+      "focus": "Legs A + optional HIIT",
+      "kicker": "Strength · power",
+      "estimate": "70–90 min + optional 36–38 min",
       "tone": "lime",
-      "sequenceNote": "Keep the bicycle HIIT at least 6 hours after lifting.",
+      "sequenceNote": "Block 1 only · Add bicycle HIIT at least 6 hours after lifting if recovery is stable and your legs feel fresh. Skip it if Tuesday’s easy run suffers. In Block 2, Thursday speed work replaces HIIT.",
       "warmup": [
         "Easy bicycle · 3–5 min at RPE 2–3",
         "Ankle rocks · 8/side",
@@ -18,18 +18,19 @@
         "Bodyweight box squat · 8",
         "Low step-down · 5/side",
         "Glute bridge with breathing · 2 × 8",
-        "Squat-jump practice · 2 reps at 50–60%, then 2 at 70–80%",
+        "Squat-jump practice · only on jump days after 2 symptom-stable weeks · 2 reps at 50–60%, then 2 at 70–80%",
         "Box-squat ramp · light × 8, 50% × 5, 70% × 3, optional 80–85% × 1"
       ],
       "exercises": [
         {
           "id": "squat-jump",
           "name": "Squat jump",
-          "prescription": "2 × 3 · add only after 2 symptom-stable weeks",
+          "prescription": "2 × 3 · only after 2 symptom-stable weeks · skip practice and sets if landings hurt",
           "sets": 2,
           "rest": 90,
           "measurement": "reps",
-          "category": "Strength"
+          "category": "Strength",
+          "optional": true
         },
         {
           "id": "box-squat",
@@ -97,12 +98,13 @@
         {
           "id": "bicycle-hiit",
           "name": "Bicycle HIIT",
-          "prescription": "⌚ Start your cycling workout on Apple Watch before the warm-up. 10-min warm-up; 6 × 1 min at RPE 8–9 with 2 min easy; 8–10-min cooldown",
+          "prescription": "Block 1 only · after two stable weeks of sleep and recovery · ⌚ Start your cycling workout on Apple Watch before the warm-up. Warm up 10 min, ride 6 × 1 min at RPE 8–9 with 2 min easy after each, then cool down 8–10 min.",
           "sets": 1,
           "rest": 0,
           "measurement": "duration",
           "category": "Cardio",
-          "section": "Later session"
+          "section": "Later session",
+          "optional": true
         }
       ]
     },
@@ -333,7 +335,7 @@
       "kicker": "Posterior chain · run quality",
       "estimate": "75–100 min total",
       "tone": "pink",
-      "sequenceNote": "Run in the morning and lift in the evening. Allow about 6 hours or more between sessions. Keep the Block 1 run easy. In Block 2, alternate tempo and intervals, omit swings initially and use 2 hip-thrust sets while adapting. Keep Monday HIIT. Progress only one of Thursday running and lower-body lifting at a time. Run easy when fatigue is above normal.",
+      "sequenceNote": "Run in the morning and lift about 6 hours or more later. Keep Block 1 easy. In Block 2, alternate tempo and intervals in place of Monday HIIT. Start without swings and use 2 hip-thrust sets. Run easy if unusually tired. Progress either running or lower-body lifting at a time.",
       "warmup": [
         "Evening lifting warm-up · easy bicycle for 3–5 min. If your back is stiff, use Seated leg curl under Trap-bar deadlift → Alternatives. Skip the kettlebell drills, working swings and trap-bar ramp. Warm up with a few light leg curls instead.",
         "Ankle rocks · 8/side",
@@ -357,8 +359,8 @@
         {
           "id": "kettlebell-swing",
           "name": "Kettlebell swing",
-          "prescription": "Block 1: 2–3 × 8–12 · Block 2: omit initially; optional only after recovery is stable",
-          "sets": 3,
+          "prescription": "2 × 8–10 · stop when hip speed drops · Block 2: skip initially, then optional after recovery is stable",
+          "sets": 2,
           "rest": 90,
           "measurement": "weight_reps",
           "category": "Strength"
@@ -549,14 +551,14 @@
     "saturday": {
       "label": "Saturday",
       "short": "SAT",
-      "focus": "Long run + swim + Pull B",
+      "focus": "Long run + Pull B + optional swim",
       "kicker": "Endurance · technique",
       "estimate": "105–155 min total",
       "tone": "teal",
-      "sequenceNote": "Long run and the three-exercise Pull B base are planned. Separate them by at least 4 hours when practical. Swimming is optional after the recovery gate is met and only with comfortable shoulders and normal energy. Skip optional face pulls and curls when recovery is limited.",
+      "sequenceNote": "Check the distance against your longest run in the past 30 days. Step back after a break. Separate the run and Pull B by at least 4 hours when practical. Swim only with comfortable shoulders and normal energy. Skip optional work when recovery is limited.",
       "warmup": [
         "Long run · start with 5–10 min very easy",
-        "Swim · begin with relaxed technique lengths",
+        "Swim · only if swimming today, begin with relaxed technique lengths",
         "Pull B · 2–3 min easy movement",
         "Pull B · wall slide 1 × 6",
         "Pull B · highly assisted pull-up 1 × 5",
@@ -586,7 +588,7 @@
           "id": "pull-up-progression",
           "name": "Pull-up progression",
           "prescription": "Repeat your current performance step · stop with the prescribed RIR",
-          "sets": 2,
+          "sets": 3,
           "rest": 150,
           "measurement": "assisted_reps",
           "category": "Strength",
@@ -837,7 +839,7 @@
     "kettlebell-swing": {
       "setup": "Place the bell slightly ahead, hinge to grip it, and hike it back between the thighs.",
       "action": "Snap the hips to float the bell, then let it return into the next hinge.",
-      "watch": "It is a hip hinge, not a squat or arm raise. Stop if the back rounds or the bell pulls the shoulders.",
+      "watch": "Stop the set if hip speed drops, the back rounds or the bell pulls the shoulders.",
       "option": ""
     },
     "trap-bar-deadlift": {
@@ -925,7 +927,7 @@
       "option": ""
     },
     "long-run": {
-      "setup": "Start 5–10 minutes very easily and choose a flat, familiar route when possible.",
+      "setup": "Compare the target with your longest run in the past 30 days. After a break, start from a comfortable recent distance, even below Stage 1. Start the first 5–10 minutes very easily.",
       "action": "Stay conversational and use planned or unplanned walk breaks to keep the effort easy.",
       "watch": "Repeat rather than advance the progression if joint symptoms or usual energy are not back to baseline the next morning.",
       "option": ""
@@ -1133,9 +1135,9 @@
   "strengthProgression": {
     "effort": "Finish compound working sets with 2–3 RIR and isolation working sets with 1–3 RIR. Stop earlier or reduce load when sets reach 0–1 RIR instead of the compound target; do not chase failure. Power, mobility, cardio, and pull-up work follow their own prescriptions. End jumps and swings before speed or landing quality deteriorates.",
     "load": "When every planned working set reaches the top of its rep range at the target RIR with stable technique and symptoms in two sessions, add the smallest available load and restart near the lower end of the range.",
-    "volume": "Full weekly targets are about 12–13 fractional chest sets, 12 direct lat/mid-back sets plus rear-delt work, and 3 direct dynamic rectus-abdominis sets. Do not add volume while establishing consistent effort and recovery. For newly added work, perform 2 sets on the first two exposures before using the full prescription."
+    "volume": "A full week includes about 12–13 fractional chest sets, 7 row and pullover sets plus two pull-up sessions, and 3 cable-crunch sets. Do not add volume while establishing consistent effort and recovery. For new chest or abdominal work, start with 2 sets on the first two exposures."
   },
-  "optionalRecovery": "Keep optional Zone 2 cycling, Saturday swimming, and Saturday accessory add-ons off by default until weekly average sleep is at least 7 hours and joints, legs, and usual energy have returned to baseline the following morning for two stable weeks. Then add only one optional item at a time. Monday HIIT remains planned, at least 6 hours after lifting. Record sleep, run RPE, and following-morning response; missing entries do not establish recovery. If performance repeatedly falls or recovery remains worse than usual, take an easier week: reduce strength working sets by roughly one-third to one-half, keep runs easy, pause progression, and temporarily ease or skip HIIT if needed. These are practical adjustment rules, not fixed medical thresholds.",
+  "optionalRecovery": "Keep optional work off by default until weekly average sleep is at least 7 hours and your joints, legs and energy feel normal the morning after training for two stable weeks. Add only one optional item at a time. Monday HIIT is optional in Block 1, at least 6 hours after lifting. In Block 2, Thursday tempo or intervals replace Monday HIIT. Record sleep, run effort and morning recovery. Check both weeks yourself because missing entries do not establish recovery. If sleep falls short, hold volume steady and make more time for sleep. If performance repeatedly drops or recovery lags, take an easier week. Cut strength sets by one-third to one-half, keep runs easy, skip optional work and pause progression. These are coaching guidelines.",
   "runQuality": {
     "base": "Tempo—10 min easy, 3 × 6 min at RPE 6–7 with 2 min easy, then 5–10 min easy; Intervals—10 min easy, 6 × 2 min at RPE 8 with 2 min easy, then 8–10 min easy",
     "progression": "Complete each workout twice with stable form, joints, and following-morning recovery before adding work. Then progress tempo 3 × 6 → 3 × 7 → 3 × 8 min and intervals 6 × 2 → 5 × 3 → 4 × 4 min. Change duration rather than deliberately increasing pace, and use an easy Thursday when accumulated fatigue is above normal."

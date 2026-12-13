@@ -10,7 +10,7 @@ final class BuiltInPlanTests: XCTestCase {
     }
     func testEverySourceExerciseRemainsOnItsWeekdayAndRestDayIsEmpty() throws {
         let expected: [Weekday: [String]] = [
-            .monday: ["squat-jump", "box-squat", "bulgarian-split-squat", "assisted-nordic", "hip-abduction", "standing-calf-raise", "tibialis-raise", "copenhagen-plank", "bicycle-hiit"],
+            .monday: ["squat-jump", "box-squat", "bulgarian-split-squat", "assisted-nordic", "hip-abduction", "standing-calf-raise", "tibialis-raise", "copenhagen-plank"],
             .tuesday: ["half-kneeling-landmine-press", "neutral-db-bench", "cable-chest-fly", "cable-lateral-raise", "rope-pressdown", "cable-external-rotation", "kneeling-cable-crunch", "easy-run", "pelvic-floor"],
             .wednesday: ["pull-up-progression", "chest-supported-row", "face-pull", "hammer-curl", "pallof-press", "zone-2-cycle", "mobility-a-cat-cow", "mobility-a-frog", "mobility-a-lateral-lunge", "mobility-a-bridge-march", "mobility-a-seated-good-morning"],
             .thursday: ["kettlebell-swing", "trap-bar-deadlift", "barbell-hip-thrust", "controlled-step-down", "hip-abduction", "seated-calf-raise", "tibialis-raise", "run-2", "pelvic-floor"],
@@ -21,7 +21,11 @@ final class BuiltInPlanTests: XCTestCase {
         for block in 1...2 {
             let plan = try BuiltInPlans.plan(block: block)
             XCTAssertEqual(plan.days.map(\.weekday), Weekday.allCases)
-            for day in Weekday.allCases { XCTAssertEqual(exercises(plan, day: day).map(\.exerciseId).sorted(), expected[day]!.sorted(), "\(day) block \(block)") }
+            for day in Weekday.allCases {
+                var ids = expected[day]!
+                if day == .monday && block == 1 { ids.append("bicycle-hiit") }
+                XCTAssertEqual(exercises(plan, day: day).map(\.exerciseId).sorted(), ids.sorted(), "\(day) block \(block)")
+            }
             XCTAssertTrue(plan.days.last!.sessions.isEmpty)
             XCTAssertTrue(plan.days.flatMap(\.sessions).allSatisfy { $0.estimatedMinutes == 0 })
             XCTAssertEqual(Set(plan.days.flatMap(\.sessions).map(\.id)).count, plan.days.flatMap(\.sessions).count)
@@ -64,7 +68,29 @@ final class BuiltInPlanTests: XCTestCase {
             for (day, id) in [(Weekday.wednesday, "zone-2-cycle"), (.saturday, "easy-swim"), (.saturday, "face-pull"), (.saturday, "cable-curl")] {
                 XCTAssertTrue(exercise(plan, day: day, id: id).optional)
             }
-            XCTAssertEqual(exercise(plan, day: .thursday, id: "kettlebell-swing").optional, block == 2)
+            let swing = exercise(plan, day: .thursday, id: "kettlebell-swing")
+            XCTAssertEqual(swing.optional, block == 2)
+            XCTAssertEqual(swing.target.sets, 2)
+            XCTAssertEqual(swing.target.reps, .init(min: 8, max: 10))
+        }
+    }
+    func testMondayJumpsStartOffAndOnlyBlockOneOffersBikeIntervals() throws {
+        for block in 1...2 {
+            let plan = try BuiltInPlans.plan(block: block)
+            let monday = try XCTUnwrap(plan.days.first { $0.weekday == .monday })
+            XCTAssertEqual(monday.sessions.map(\.id), block == 1 ? ["monday-strength", "monday-hiit"] : ["monday-strength"])
+            let strength = try XCTUnwrap(monday.sessions.first)
+            let workout = try WorkoutSession.start(prescription: strength, planID: plan.id, planRevisionID: "v6",
+                ownerDeviceID: "test", at: Date(), timeZoneIdentifier: "UTC")
+            XCTAssertEqual(workout.exercises.first?.prescription.exerciseId, "squat-jump")
+            XCTAssertEqual(workout.recordingExercises.first(where: \.isEnabled)?.prescription.exerciseId, "box-squat")
+            if block == 1 {
+                XCTAssertTrue(exercise(plan, day: .monday, id: "bicycle-hiit").optional)
+            } else {
+                let instructions = try XCTUnwrap(strength.instructions)
+                XCTAssertTrue(instructions.contains("Thursday tempo or intervals replace Monday HIIT"))
+                XCTAssertFalse(instructions.contains("36–38 min"))
+            }
         }
     }
     func testBlockTwoAdaptationsAndExplicitQualityChoiceMatchSource() throws {

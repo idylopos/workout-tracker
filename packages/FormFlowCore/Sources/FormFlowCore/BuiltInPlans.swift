@@ -2,7 +2,7 @@ import Foundation
 
 /// The existing web program, offered for explicit review rather than assigned to a new profile.
 public enum BuiltInPlans {
-    public static let sourceRevision = 5
+    public static let sourceRevision = 6
 
     public static func plan(block: Int = 1, pullUpStep: Int = 1, longRunStage: Int = 1) throws -> WeeklyPlan {
         guard (1...2).contains(block), (1...6).contains(pullUpStep), (1...18).contains(longRunStage) else {
@@ -11,7 +11,12 @@ public enum BuiltInPlans {
         let source = try Source.read()
         var days: [PlanDay] = []
         for weekday in Weekday.allCases {
-            guard let day = source.week[weekday.rawValue] else { throw BuiltInPlanError.invalidSource }
+            guard var day = source.week[weekday.rawValue] else { throw BuiltInPlanError.invalidSource }
+            if weekday == .monday, block == 2 {
+                day = SourceDay(focus: "Legs A", estimate: "70–90 min",
+                                sequenceNote: "Thursday tempo or intervals replace Monday HIIT. Skip jumps until sleep and recovery have been stable for two weeks.",
+                                warmup: day.warmup, exercises: day.exercises.filter { $0.id != "bicycle-hiit" })
+            }
             let groups = groups(for: weekday, day: day)
             let sessions = try groups.map { group in
                 let exercises = try group.exercises.map {
@@ -55,7 +60,8 @@ public enum BuiltInPlans {
         switch weekday {
         case .monday:
             return [group("strength", "Legs A", "strength", { $0.id != "bicycle-hiit" }, warmup: day.warmup),
-                    group("hiit", "Later bicycle HIIT", "cardio", { $0.id == "bicycle-hiit" })]
+                    group("hiit", "Optional bicycle HIIT", "cardio", { $0.id == "bicycle-hiit" })]
+                .filter { !$0.exercises.isEmpty }
         case .tuesday:
             return [group("strength", "Push A", "strength", { $0.category == "Strength" }, warmup: day.warmup),
                     group("run", "Easy run", "cardio", { $0.id == "easy-run" }),

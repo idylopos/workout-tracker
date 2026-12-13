@@ -1,4 +1,4 @@
-import { normalizeResponseRating, recoveryReadiness } from "./lib.js";
+import { easyRunEffort, morningReadiness, normalizeResponseRating, recoveryReadiness } from "./lib.js";
 
 const number = (value) => value !== "" && value !== null && value !== undefined && Number.isFinite(Number(value))
   ? Number(value) : null;
@@ -52,7 +52,7 @@ export function guidedPerformanceQualified(exercise) {
 
 export function isGuidedSessionQualified(log, exerciseId, today) {
   const exercise = log?.exercises?.[exerciseId];
-  return Boolean(log?.date < today && exercise && recoveryReadiness(log.response) === "yes" &&
+  return Boolean(log?.date && exercise && morningReadiness(log, today) === "yes" &&
     !["painDuring", "painLater"].some((key) => normalizeResponseRating(log.response?.[key], log.response?.scaleVersion) > 1) &&
     performance(exercise).qualified);
 }
@@ -98,7 +98,7 @@ export function progressionAdvice(log, exerciseId, history, today) {
   const plan = exercise?.coachingPlan;
   const result = (action, title, detail, extra = {}) => ({ action, title, detail, ...extra });
   if (!plan) return result("pending", "Keep your current plan", "No progression target is available for this exercise.");
-  const readiness = log.date < today ? recoveryReadiness(log.response) : "unknown";
+  const readiness = log.date ? morningReadiness(log, today) : "unknown";
   const symptoms = ["painDuring", "painLater", ...(log.date < today ? ["painNext"] : [])]
     .map((key) => normalizeResponseRating(log.response?.[key], log.response?.scaleVersion));
   if (symptoms.some((value) => value !== "" && value >= 3)) {
@@ -115,13 +115,12 @@ export function progressionAdvice(log, exerciseId, history, today) {
         "Use less load or more pull-up assistance, and stop with the prescribed reps in reserve.");
   }
   if (isRun) {
-    const rpes = sets.map((set) => number(set.rpe));
-    const conversational = answer.conversational === "yes" || (rpes.every((rpe) => rpe !== null && rpe <= 4));
-    if (answer.conversational === "no" || rpes.some((rpe) => rpe !== null && rpe > 4)) {
+    const runEffort = easyRunEffort(sets, answer.conversational);
+    if (runEffort === "hard") {
       return result("repeat", "Repeat at an easier pace", "Keep it conversational; walk breaks are fine. Do not extend the distance yet.");
     }
-    if (!conversational || readiness === "unknown") {
-      return result("pending", "Keep the current run target", !conversational ?
+    if (runEffort === "unknown" || readiness === "unknown") {
+      return result("pending", "Keep the current run target", runEffort === "unknown" ?
         "Confirm whether the run was conversational. Missing effort does not qualify for an increase." :
         "We’ll check recovery when you return. No distance increase yet.");
     }

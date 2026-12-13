@@ -9,12 +9,12 @@ export const EXTRA_ACTIVITY_MEASUREMENTS = ["duration", "duration_calories", "di
 export const STRENGTH_PROGRESSION = {
   effort: "Finish compound working sets with 2–3 RIR and isolation working sets with 1–3 RIR. Stop earlier or reduce load when sets reach 0–1 RIR instead of the compound target; do not chase failure. Power, mobility, cardio, and pull-up work follow their own prescriptions. End jumps and swings before speed or landing quality deteriorates.",
   load: "Build repetitions at the same load first: after a complete session with clean technique, the target RIR, and normal following-morning recovery, try one more total rep across the working sets. For example, 8/8/8 becomes 9/8/8, then 9/9/8. Stop sooner if the extra rep would use up your prescribed reserve. When every planned working set reaches the top of its rep range at the target RIR with stable technique and symptoms in two sessions, add the smallest available load and restart near the lower end of the range.",
-  volume: "Full weekly targets are about 12–13 fractional chest sets, 12 direct lat/mid-back sets plus rear-delt work, and 3 direct dynamic rectus-abdominis sets. Do not add volume while establishing consistent effort and recovery. For newly added work, perform 2 sets on the first two exposures before using the full prescription.",
+  volume: "A full week includes about 12–13 fractional chest sets, 7 row and pullover sets plus two pull-up sessions, and 3 cable-crunch sets. Do not add volume while establishing consistent effort and recovery. For new chest or abdominal work, start with 2 sets on the first two exposures.",
 };
 
 export const OPTIONAL_RECOVERY_RULE = {
   sleepHours: 7,
-  copy: "When sleep averages below 7 hours, try making 30–60 minutes more time available for sleep and hold training volume steady. Keep optional Wednesday Zone 2 cardio, Saturday swimming, and Saturday accessory add-ons off by default until weekly average sleep is at least 7 hours and joints, legs, and usual energy have returned to baseline the following morning for two stable weeks. Then add only one optional item at a time. Monday HIIT remains planned, at least 6 hours after lifting. Record sleep, run RPE, and following-morning response; missing entries do not establish recovery. If performance repeatedly falls or recovery remains worse than usual, take an easier week: reduce strength working sets by roughly one-third to one-half, keep runs easy, pause progression, and temporarily ease or skip HIIT if needed. These are practical adjustment rules, not fixed medical thresholds.",
+  copy: "Keep optional work off by default until weekly average sleep is at least 7 hours and your joints, legs and energy feel normal the morning after training for two stable weeks. Add only one optional item at a time. Monday HIIT is optional in Block 1, at least 6 hours after lifting. In Block 2, Thursday tempo or intervals replace Monday HIIT. Record sleep, run effort and morning recovery. Check both weeks yourself because missing entries do not establish recovery. If sleep falls short, hold volume steady and make more time for sleep. If performance repeatedly drops or recovery lags, take an easier week. Cut strength sets by one-third to one-half, keep runs easy, skip optional work and pause progression. These are coaching guidelines.",
 };
 
 export const RUN_QUALITY_PROGRESSION = {
@@ -492,7 +492,7 @@ export const EXERCISE_GUIDANCE = {
   "kettlebell-swing": guidance(
     "Place the bell slightly ahead, hinge to grip it, and hike it back between the thighs.",
     "Snap the hips to float the bell, then let it return into the next hinge.",
-    "It is a hip hinge, not a squat or arm raise. Stop if the back rounds or the bell pulls the shoulders.",
+    "Stop the set if hip speed drops, the back rounds or the bell pulls the shoulders.",
   ),
   "trap-bar-deadlift": guidance(
     "Stand centered in the bar, brace, and take the handles with the whole foot planted.",
@@ -589,7 +589,7 @@ export const EXERCISE_GUIDANCE = {
     "Use the bench for support and stop before groin, hip, or knee pain.",
   ),
   "long-run": guidance(
-    "Start 5–10 minutes very easily and choose a flat, familiar route when possible.",
+    "Compare the target with your longest run in the past 30 days. After a break, start from a comfortable recent distance, even below Stage 1. Start the first 5–10 minutes very easily.",
     "Stay conversational and use planned or unplanned walk breaks to keep the effort easy.",
     "Repeat rather than advance the progression if joint symptoms or usual energy are not back to baseline the next morning.",
   ),
@@ -700,10 +700,24 @@ export function recoveryReadiness(response = {}) {
   return rating === "" ? "unknown" : "yes";
 }
 
-export function evaluateLongRunProgress(log, target, exerciseId = "long-run") {
+// Legacy logs can have a next-morning rating without a check-in timestamp.
+export function morningReadiness(log, today) {
+  const checked = log.response?.readinessCheckedOn;
+  if (log.date >= today || (checked && (checked <= log.date || checked > today))) return "unknown";
+  return recoveryReadiness(log.response || {});
+}
+
+export function easyRunEffort(completedSets, conversational) {
+  const efforts = completedSets.map((set) => measurementValue(set.rpe));
+  if (conversational === "no" || efforts.some((rpe) => rpe > 4)) return "hard";
+  if (!efforts.length || (conversational !== "yes" && efforts.includes(null))) return "unknown";
+  return "easy";
+}
+
+export function evaluateLongRunProgress(log, target, exerciseId = "long-run", today = toIsoDate()) {
   const exercise = log?.exercises?.[exerciseId];
   const sets = Array.isArray(exercise?.sets) ? exercise.sets : [];
-  const entered = sets.filter((set) => Number(set?.distance) > 0);
+  const entered = sets.filter((set) => measurementValue(set?.distance) > 0);
   if (!entered.length) {
     return {
       status: "not-started",
@@ -714,15 +728,41 @@ export function evaluateLongRunProgress(log, target, exerciseId = "long-run") {
     };
   }
 
-  const bestSet = entered.reduce((best, set) => (Number(set.distance) > Number(best.distance) ? set : best));
+  const completed = sets.filter((set) => set?.completed);
+  const finishedRuns = entered.filter((set) => set.completed);
+  const attempts = finishedRuns.length ? finishedRuns : entered;
+  const bestSet = attempts.reduce((best, set) => (Number(set.distance) > Number(best.distance) ? set : best));
   const distance = Number(bestSet.distance);
   const targetDistance = longRunTargetDistance(target);
-  const rpe = bestSet.rpe === "" || bestSet.rpe === undefined ? null : Number(bestSet.rpe);
+  const rpe = measurementValue(bestSet.rpe);
+  const response = log?.response || {};
+  const symptoms = ["painDuring", "painLater", "painNext"]
+    .map((key) => normalizeResponseRating(response[key], response.scaleVersion));
+  if (symptoms.some((value) => value >= 3)) {
+    return {
+      status: "pending",
+      label: "Pause the provoking exercise",
+      reason: "Stop for sharp or limiting symptoms. Seek assessment for persistent worsening or red flags.",
+      distance,
+      rpe,
+    };
+  }
   if (!bestSet.completed) {
     return {
       status: "pending",
       label: "Run entered",
       reason: "Mark the long-run set complete to finish this attempt.",
+      distance,
+      rpe,
+    };
+  }
+  const nextMorning = morningReadiness(log, today);
+  if (nextMorning === "no" || symptoms.some((value) => value > 1) ||
+    ["difficult", "no"].includes(exercise.coaching?.technique)) {
+    return {
+      status: "repeat",
+      label: "Make the next run easier",
+      reason: "Shorten the run or take walk breaks. Wait for normal movement and recovery before progressing.",
       distance,
       rpe,
     };
@@ -736,40 +776,31 @@ export function evaluateLongRunProgress(log, target, exerciseId = "long-run") {
       rpe,
     };
   }
-  if ((!Number.isFinite(rpe) && exercise.coaching?.conversational !== "yes") || exercise.coaching?.conversational === "unknown") {
-    return {
-      status: "pending",
-      label: "RPE needed",
-      reason: "Add the run’s RPE before deciding whether to advance.",
-      distance,
-      rpe: null,
-    };
-  }
-  if (rpe > 4 || exercise.coaching?.conversational === "no") {
+  const effort = easyRunEffort(completed, exercise.coaching?.conversational);
+  if (effort === "hard") {
     return {
       status: "repeat",
       label: "Repeat recommended",
-      reason: `The run ${rpe !== null ? `was RPE ${rpe}` : "was not conversational"}; repeat until the prescribed distance feels easy and conversational.`,
+      reason: "Repeat at an easier pace until the full distance feels conversational.",
+      distance,
+      rpe,
+    };
+  }
+  if (effort === "unknown") {
+    return {
+      status: "pending",
+      label: "Effort needed",
+      reason: "Add the missing RPE or confirm whether the run was conversational.",
       distance,
       rpe,
     };
   }
 
-  const nextMorning = recoveryReadiness(log?.response);
   if (nextMorning === "unknown") {
     return {
       status: "pending",
       label: "Morning check pending",
       reason: "Answer the recovery question at your next daily check-in.",
-      distance,
-      rpe,
-    };
-  }
-  if (nextMorning === "no") {
-    return {
-      status: "repeat",
-      label: "Repeat recommended",
-      reason: "The following-morning response was above Mild; repeat, reduce, or step back.",
       distance,
       rpe,
     };
@@ -783,9 +814,9 @@ export function evaluateLongRunProgress(log, target, exerciseId = "long-run") {
   };
 }
 
-export function countQualifiedLongRuns(workoutLogs, targetDistance = 10, exerciseId = "long-run") {
+export function countQualifiedLongRuns(workoutLogs, targetDistance = 10, exerciseId = "long-run", today = toIsoDate()) {
   return Object.values(workoutLogs || {}).filter(
-    (log) => evaluateLongRunProgress(log, `${targetDistance} km`, exerciseId).status === "ready",
+    (log) => evaluateLongRunProgress(log, `${targetDistance} km`, exerciseId, today).status === "ready",
   ).length;
 }
 
@@ -804,11 +835,11 @@ export const WEEK_PLAN = {
   monday: {
     label: "Monday",
     short: "MON",
-    focus: "Legs A + bicycle HIIT",
-    kicker: "Strength · power · intervals",
-    estimate: "70–90 min + later HIIT",
+    focus: "Legs A + optional HIIT",
+    kicker: "Strength · power",
+    estimate: "70–90 min + optional 36–38 min",
     tone: "lime",
-    sequenceNote: "Keep the bicycle HIIT at least 6 hours after lifting.",
+    sequenceNote: "Block 1 only · Add bicycle HIIT at least 6 hours after lifting if recovery is stable and your legs feel fresh. Skip it if Tuesday’s easy run suffers. In Block 2, Thursday speed work replaces HIIT.",
     warmup: [
       "Easy bicycle · 3–5 min at RPE 2–3",
       "Ankle rocks · 8/side",
@@ -817,11 +848,11 @@ export const WEEK_PLAN = {
       "Bodyweight box squat · 8",
       "Low step-down · 5/side",
       "Glute bridge with breathing · 2 × 8",
-      "Squat-jump practice · 2 reps at 50–60%, then 2 at 70–80%",
+      "Squat-jump practice · only on jump days after 2 symptom-stable weeks · 2 reps at 50–60%, then 2 at 70–80%",
       "Box-squat ramp · light × 8, 50% × 5, 70% × 3, optional 80–85% × 1",
     ],
     exercises: [
-      lift("squat-jump", "Squat jump", "2 × 3 · add only after 2 symptom-stable weeks", 2, 90, "reps"),
+      lift("squat-jump", "Squat jump", "2 × 3 · only after 2 symptom-stable weeks · skip practice and sets if landings hurt", 2, 90, "reps", { optional: true }),
       lift("box-squat", "Box squat", "3 × 5–8 · If using a barbell, log total weight incl. bar", 3, 150),
       lift("bulgarian-split-squat", "Bulgarian split squat", "2 × 8–10 / leg", 2, 120),
       lift("assisted-nordic", "Assisted Nordic hamstring", "1–2 × 3–5", 2, 120, "reps"),
@@ -832,9 +863,9 @@ export const WEEK_PLAN = {
       activity(
         "bicycle-hiit",
         "Bicycle HIIT",
-        "⌚ Start your cycling workout on Apple Watch before the warm-up. 10-min warm-up; 6 × 1 min at RPE 8–9 with 2 min easy; 8–10-min cooldown",
+        "Block 1 only · after two stable weeks of sleep and recovery · ⌚ Start your cycling workout on Apple Watch before the warm-up. Warm up 10 min, ride 6 × 1 min at RPE 8–9 with 2 min easy after each, then cool down 8–10 min.",
         "duration",
-        { section: "Later session" },
+        { section: "Later session", optional: true },
       ),
     ],
   },
@@ -937,7 +968,7 @@ export const WEEK_PLAN = {
     kicker: "Posterior chain · run quality",
     estimate: "75–100 min total",
     tone: "pink",
-    sequenceNote: "Run in the morning and lift in the evening. Allow about 6 hours or more between sessions. Keep the Block 1 run easy. In Block 2, alternate tempo and intervals, omit swings initially and use 2 hip-thrust sets while adapting. Keep Monday HIIT. Progress only one of Thursday running and lower-body lifting at a time. Run easy when fatigue is above normal.",
+    sequenceNote: "Run in the morning and lift about 6 hours or more later. Keep Block 1 easy. In Block 2, alternate tempo and intervals in place of Monday HIIT. Start without swings and use 2 hip-thrust sets. Run easy if unusually tired. Progress either running or lower-body lifting at a time.",
     warmup: [
       "Evening lifting warm-up · easy bicycle for 3–5 min. If your back is stiff, use Seated leg curl under Trap-bar deadlift → Alternatives. Skip the kettlebell drills, working swings and trap-bar ramp. Warm up with a few light leg curls instead.",
       "Ankle rocks · 8/side",
@@ -955,7 +986,7 @@ export const WEEK_PLAN = {
         `Block 1: 25–35 min easy at RPE 2–4 · Block 2 alternates completed quality sessions: ${RUN_QUALITY_PROGRESSION.base}`,
         "distance_time",
       ),
-      lift("kettlebell-swing", "Kettlebell swing", "Block 1: 2–3 × 8–12 · Block 2: omit initially; optional only after recovery is stable", 3, 90),
+      lift("kettlebell-swing", "Kettlebell swing", "2 × 8–10 · stop when hip speed drops · Block 2: skip initially, then optional after recovery is stable", 2, 90),
       lift("trap-bar-deadlift", "Trap-bar deadlift", "3 × 4–6 · Log total weight incl. bar", 3, 180),
       lift("barbell-hip-thrust", "Barbell hip thrust", "Block 1: 3 × 8–12 · Block 2: 2 × 8–12 while adapting to quality running · Log total weight incl. bar", 3, 150),
       lift("controlled-step-down", "Controlled step-down", "2 × 6–10 / leg · 3-sec lowering", 2, 90),
@@ -1019,14 +1050,14 @@ export const WEEK_PLAN = {
   saturday: {
     label: "Saturday",
     short: "SAT",
-    focus: "Long run + swim + Pull B",
+    focus: "Long run + Pull B + optional swim",
     kicker: "Endurance · technique",
     estimate: "105–155 min total",
     tone: "teal",
-    sequenceNote: "Long run and the three-exercise Pull B base are planned. Separate them by at least 4 hours when practical. Swimming is optional after the recovery gate is met and only with comfortable shoulders and normal energy. Skip optional face pulls and curls when recovery is limited.",
+    sequenceNote: "Check the distance against your longest run in the past 30 days. Step back after a break. Separate the run and Pull B by at least 4 hours when practical. Swim only with comfortable shoulders and normal energy. Skip optional work when recovery is limited.",
     warmup: [
       "Long run · start with 5–10 min very easy",
-      "Swim · begin with relaxed technique lengths",
+      "Swim · only if swimming today, begin with relaxed technique lengths",
       "Pull B · 2–3 min easy movement",
       "Pull B · wall slide 1 × 6",
       "Pull B · highly assisted pull-up 1 × 5",
@@ -1039,7 +1070,7 @@ export const WEEK_PLAN = {
         "pull-up-progression",
         "Pull-up progression",
         "Repeat your current performance step · stop with the prescribed RIR",
-        2,
+        3,
         150,
         "assisted_reps",
         { progression: "pullup" },
@@ -1065,6 +1096,33 @@ export const WEEK_PLAN = {
     exercises: [],
   },
 };
+
+// Keep the weekly view, workout cards and review snapshot on the same prescription.
+export function dayForBlock(plan, dayKey, block, log) {
+  const day = plan.days[dayKey];
+  if (plan.id !== "form-flow" || Number(block) !== 2) return day;
+  if (dayKey === "monday") {
+    return {
+      ...day,
+      focus: "Legs A",
+      estimate: "70–90 min",
+      sequenceNote: "Thursday tempo or intervals replace Monday HIIT. Skip jumps until sleep and recovery have been stable for two weeks.",
+      // Preserve the editable original exercise when reopening a Block 1 log or draft.
+      exercises: day.exercises.filter((exercise) => exercise.id !== "bicycle-hiit" || log?.exercises?.[exercise.id]),
+    };
+  }
+  if (dayKey === "thursday") {
+    return {
+      ...day,
+      exercises: day.exercises.map((exercise) => {
+        if (exercise.id === "barbell-hip-thrust") return { ...exercise, sets: 2 };
+        if (exercise.id === "kettlebell-swing") return { ...exercise, optional: true };
+        return exercise;
+      }),
+    };
+  }
+  return day;
+}
 
 export const LONG_RUNS = [
   "4.5 km",

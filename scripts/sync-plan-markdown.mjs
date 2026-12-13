@@ -90,9 +90,72 @@ function pullUpMarkdown() {
 
 export function renderWorkoutPlanMarkdown() {
   const days = Object.entries(WEEK_PLAN).map(([dayKey, day]) => dayMarkdown(dayKey, day)).join("\n\n");
+  const baseStrengthSets = Object.values(WEEK_PLAN).flatMap((day) => day.exercises)
+    .filter((exercise) => exercise.category === "Strength" && !exercise.optional)
+    .reduce((sum, exercise) => sum + exercise.sets, 0);
   return `<!-- AUTO-GENERATED from lib.js (WEEK_PLAN). Run npm run sync-plan after changing the built-in plan. -->
 
 # Form / Flow — Workout Tracker plan
+
+## Training in your 40s
+
+**Keep the twice-weekly legs, push and pull sessions if you already tolerate this schedule. Give Thursday priority
+when speed work begins.** The goal is to build muscle and strength while progressing to a comfortable 10 km.
+This review covers the prescribed week. Actual training, sleep and next-day symptoms determine how much to do.
+
+| Day | Block 1 · Build to 10 km | Block 2 · Improve speed |
+| --- | --- | --- |
+| Mon | Legs A. Later bike intervals are optional after two stable weeks. | Legs A only. |
+| Tue | Push A and 30 min easy running. | Push A and 30–40 min easy, then 4 relaxed strides. |
+| Wed | Pull A, optional easy cardio, then Mobility A. | Same. |
+| Thu | Run 25–35 min easy in the morning. Legs B in the evening, including 2 × 8–10 swings. | Alternate tempo and intervals. Start Legs B without swings and with 2 hip-thrust sets. |
+| Fri | Push B, carries, Bird Dog and Mobility B. | Same. |
+| Sat | Easy long run by stage and Pull B. Swim and extra arm or shoulder work are optional. | Run 8–10 km easy and keep the same Pull B plan. |
+| Sun | Rest. | Rest. |
+
+### What the evidence changes
+
+- A [review of 66 studies in adults aged 40–60](https://pubmed.ncbi.nlm.nih.gov/37466877/)
+  found that strength training improved leg strength and balance. The studies varied widely. Keep the squats,
+  split squats, hinges and controlled step-downs. The six-day split spreads the work across the week.
+- **The current strength volume is substantial.** At the first pull-up step, Block 1 schedules up to
+  ${baseStrengthSets} strength sets across six days before optional work. That includes core, power and smaller
+  accessory exercises. For muscle growth, the weekly work per muscle is more informative. Chest and back
+  already get about 12–13 sets each by the estimates below. Keep the current volume and add reps before load.
+- The [2026 ACSM position stand](https://pubmed.ncbi.nlm.nih.gov/41843416/) supports
+  progressive lifting, fast low-volume power work and leaving reps in reserve. Both practice jumps and working
+  jumps now wait for two symptom-stable weeks. Swings drop from up to 36 work reps to 16–20 before deadlifts.
+  Stop earlier if speed or landing quality drops. These are practical doses for this week.
+- A [2026 umbrella review](https://pubmed.ncbi.nlm.nih.gov/41762427/) found
+  similar average strength and muscle gains to lifting alone. A [43-study analysis](https://pubmed.ncbi.nlm.nih.gov/34757594/)
+  found smaller gains in explosive strength when both modes shared a session and no clear difference by study
+  mean age above or below 40. Keep the split sessions. Monday intervals used to continue alongside Thursday speed
+  work, with both on leg days. Allowing at most one hard cardio session a week and spacing sessions by six hours are coaching choices
+  to protect lifting quality, Tuesday’s easy run and Saturday’s long run.
+
+**Coming back after time off?** Start with familiar lifts at an easy load and fewer sets. Leave out jumps, swings,
+intervals and optional sessions. Use short, conversational run/walk outings if the listed runs are too long.
+Rebuild one thing at a time as technique, energy and next-morning symptoms settle. The full schedule assumes
+experience with both running and lifting.
+
+### Check aerobic minutes separately
+
+The [Singapore adult guidelines](https://www.healthhub.sg/well-being-and-lifestyle/exercise-and-fitness/150minutes)
+and [WHO guidance for ages 18–64](https://www.who.int/europe/news-room/fact-sheets/item/physical-activity)
+recommend 150–300 moderate minutes or 75–150 vigorous minutes per week, or a mix, plus strength work for all major
+muscle groups on at least two days. Break up long periods of sitting.
+
+Block 1 schedules **55–65 minutes of running plus Saturday’s distance**. The total depends on pace, effort and
+activity outside training. Add moderate minutes and twice the vigorous minutes. Use the
+[talk test](https://www.cdc.gov/physical-activity-basics/measuring/index.html) to estimate effort. At moderate
+intensity you can talk but singing is difficult. At vigorous intensity you pause for breath after a few words.
+Count only the qualifying portions of a ride, run or walk. The tracker shows elapsed cardio time.
+
+For example, if three runs provide 30, 30 and 40 moderate minutes and you have no other qualifying activity,
+that totals 100 minutes. If recovery is good, build toward five 10-minute brisk walks on training days to reach
+150. Count commuting and everyday activity first. Keep easy runs easy and leave Sunday free.
+
+## Using the tracker
 
 This document is the readable version of the built-in plan used by the public Workout Tracker. The app remains the
 place to log sets, cardio, body measurements, sleep, pain response, and local drafts.
@@ -124,16 +187,20 @@ Evidence: [acute stretching review](https://pubmed.ncbi.nlm.nih.gov/26642915/),
 
 ## Weekly rules
 
-- **Sunday:** complete rest.
-- **Running:** Tuesday is fixed; Thursday is the second run; Saturday is the long run.
-- **Cycling:** Monday bicycle HIIT is a later session, separated from lifting by at least 6 hours. Wednesday Zone 2
-  cardio is optional and only for a well-recovered day. Choose cycling or one of its logged alternatives.
-- **Swimming:** Saturday technique-focused swimming is optional, at easy effort, after the recovery gate is met and only with comfortable shoulders and normal energy.
-- **Shoulder:** use comfortable paths. Do not force clicking, pinching, or the Friday raise if it remains uncomfortable.
-- **Knee:** track the response during training, later that day, and the following morning. Reduce load, range, or volume
+- Keep **Sunday** free for rest.
+- **Run** on Tuesday, Thursday and Saturday. Keep the long run on Saturday.
+- **Monday bicycle HIIT** is optional in Block 1 only. Allow at least 6 hours after lifting. Skip it
+  if your legs are heavy, your easy pace suffers or you are increasing another lower-body demand. Wednesday
+  easy cardio remains optional after the recovery check.
+- **Swim** for technique at easy effort on Saturday only after meeting the recovery criteria and with comfortable shoulders and normal energy.
+- Choose comfortable **shoulder** paths. Skip the Friday raise if you feel pinching or painful clicking.
+- Track **knee** symptoms during training, later that day and the following morning. Reduce load, range or volume
   when symptoms clearly rise.
 
 ## Strength progression
+
+RIR means reps in reserve. With 2 RIR, you could do two more clean reps. For cardio, RPE rates perceived
+effort from 0 (rest) to 10 (maximal effort).
 
 - **Working-set effort:** ${STRENGTH_PROGRESSION.effort}
 - **Double progression:** ${STRENGTH_PROGRESSION.load}
@@ -162,16 +229,17 @@ Evidence: [acute stretching review](https://pubmed.ncbi.nlm.nih.gov/26642915/),
 
 - **Chest:** 15 chest-related working sets, approximately 12–13 fractional sets when each landmine-press set is counted
   as half a chest set. The two weekly cable-fly slots add chest work without adding another heavy press.
-- **Back:** 12 direct lat/mid-back sets from pull-ups, rows, and pullovers. Wednesday face pulls add 3 rear-delt and
-  upper-back sets; Saturday face pulls remain optional rather than being required to reach the back target.
+- **Back work** starts at 13 sets a week. Count 5 rowing sets, 2 pullover sets and 3 pull-up sets on each of
+  the two pull days. Singles and doubles change the count and train skill, so their set totals are a poor
+  comparison for muscle growth. Count the three Wednesday face pulls separately. Saturday face pulls are optional.
 - **Rectus abdominis:** 3 direct dynamic sets from cable crunches. Friday adds 2 low-fatigue core-stability sets of
   Bird Dog, with supine heel slides or supine bracing as alternatives. These, Pallof presses, and suitcase carries
   are not counted as equivalent rectus-hypertrophy sets.
 - Start each newly added chest or abdominal exercise with 2 sets for its first two exposures. Use the full prescription
   only when technique, performance, shoulder/knee response, and following-morning recovery remain stable.
 
-There is no research-defined universal “maximal” set count. These are high-return targets that account for indirect
-work and the rest of this six-day concurrent plan, rather than a claim that more sets cannot ever produce more growth.
+The [volume research](https://pubmed.ncbi.nlm.nih.gov/41343037/) finds diminishing returns as weekly sets rise.
+Counting each landmine set as half a chest set is an estimate. Adjust volume to your progress and recovery.
 
 ### Visible-abs reality check
 
@@ -203,21 +271,23 @@ References: [NHS heel slides with bracing](https://msk-bexley.nhs.uk/conditions/
 
 ${OPTIONAL_RECOVERY_RULE.copy}
 
-The sleep threshold is a readiness rule, not a guarantee. Sunday remains complete rest. When recovery is limited, skip
-Wednesday Zone 2 cardio and Saturday swimming, then Saturday face pulls and curls; the three-exercise Pull B base remains planned.
-Do not replace skipped work with hard extra cardio.
+Review both weeks before adding work. A single good night or a partial week cannot establish readiness.
+When recovery is limited, skip optional jumps, bike intervals, Wednesday cardio, Saturday swimming, face pulls
+and curls. The three-exercise Pull B base remains planned. Sunday stays free. Avoid making up missed work.
 
 ## Block 1 and Block 2
 
 ### Block 1 — Build to a comfortable 10 km
 
-Stay here until two separate 10 km runs are completed at RPE 4 or below with a Comfortable or Mild following-morning
-response. Keep easy runs conversational and follow the 18-stage long-run progression.
+Stay here until two separate 10 km runs are completed at RPE 4 or below with stable symptoms and normal recovery
+the next morning. The web tracker accepts confirmed conversational effort when RPE is missing. Keep easy runs
+conversational and follow the 18-stage long-run progression.
 
 ### Block 2 — Improve comfortable 10 km speed
 
-Start only after Block 1 is achieved. Tuesday adds relaxed strides; Thursday alternates controlled tempo and interval
-work after each completed quality session; Saturday stays at 8–10 km easy. Begin with Tempo, then alternate:
+Start after Block 1 is achieved. Drop Monday bike intervals. Tuesday adds relaxed strides. Thursday alternates
+controlled tempo and intervals after each completed quality session. Saturday stays at 8–10 km easy.
+Start with tempo. If you run easy on a tired Thursday, keep the same quality session for the next attempt.
 
 - **Tempo:** 10 min easy; 3 × 6 min at RPE 6–7 with 2 min easy; 5–10 min easy cooldown.
 - **Intervals:** 10 min easy; 6 × 2 min at RPE 8 with 2 min easy; 8–10 min easy cooldown.
@@ -236,10 +306,17 @@ ${LONG_RUN_PHASES.map((phase) => `${phase.name} (${phase.start}–${phase.end})`
 
 ${LONG_RUNS.map((distance, index) => `- Stage ${index + 1}: ${distance} easy`).join("\n")}
 
-Repeat a stage when the distance is not yet easy or the next-morning response is not stable. Walk breaks are allowed.
-The tracker records the stage used with that workout and enables the next-stage action after the target is completed at
-RPE 4 or below with a Comfortable or Mild following-morning response. This is a recommendation; the user retains the
-final decision and can repeat or step back.
+**Before each run**, compare the distance with the longest run you actually completed in the past 30 days.
+For example, Stage 9 is 7 km after a 5.2 km cutback. That is about 8% above Stage 7’s 6.5 km if it was recent,
+but about 35% above 5.2 km if that is now your longest recent run. In the latter case, choose a shorter outing
+and rebuild. If you have no recent runs, start with a short easy run/walk, even below Stage 1.
+A [study of 5,205 runners averaging 45.8 years](https://pubmed.ncbi.nlm.nih.gov/40623829/) linked increases
+above 10% over the prior 30-day longest run with higher overuse injury rates. This was an association.
+Smaller increases carry some risk too.
+
+The web tracker records the stage and checks completed distance, easy effort and next-morning recovery.
+Check recent distance yourself, especially after a gap. Repeat or step back if symptoms rise, effort is too high
+or recovery is incomplete. Walk breaks are fine. You choose when to advance.
 
 Stages 15 and 17 are the two 10 km qualification opportunities, separated by an 8 km cutback. Block 2 is recommended
 only after two qualifying 10 km sessions. The app warns before an early Block 2 switch but leaves the final decision
@@ -290,8 +367,6 @@ assessment for persistent or worsening symptoms.
 - A randomized [abdominal resistance-training trial](https://pubmed.ncbi.nlm.nih.gov/2528028/) improved abdominal
   muscular function but did not reduce abdominal skinfolds or girth, supporting the distinction between building the
   rectus abdominis and losing the fat covering it.
-- [2025 running-load cohort](https://pubmed.ncbi.nlm.nih.gov/40623829/) found higher overuse-injury rates when one run
-  exceeded the longest run in the prior 30 days by more than 10%; this does not make smaller increases risk-free.
 - [2025 training-intensity-distribution meta-analysis](https://pubmed.ncbi.nlm.nih.gov/39888556/) found no universally
   superior intensity distribution, supporting a predominantly easy plan with limited controlled quality work.
 - [CDC adult sleep guidance](https://www.cdc.gov/sleep/about/index.html) recommends at least 7 hours for adults aged

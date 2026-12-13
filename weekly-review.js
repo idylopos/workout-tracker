@@ -1,6 +1,6 @@
 import {
   MEASUREMENT_TYPES, OPTIONAL_RECOVERY_RULE, PULL_UP_STEPS, RUN_QUALITY_PROGRESSION, STRENGTH_PROGRESSION,
-  normalizeResponseRating, recoveryReadiness, workoutRecordKind,
+  dayForBlock, normalizeResponseRating, recoveryReadiness, workoutRecordKind,
 } from "./lib.js";
 
 import { progressionAdvice } from "./progression.js";
@@ -118,7 +118,7 @@ function cleanResponse(response, workoutDate, today) {
 }
 function planSnapshot(state, plan) {
   const snapshot = DAYS.filter((day) => plan.days?.[day]).map((day) => ({
-    day, exercises: (plan.days[day].exercises || []).map((exercise) => ({
+    day, exercises: (dayForBlock(plan, day, state.settings?.block).exercises || []).map((exercise) => ({
       id: text(exercise.id, 120), name: text(exercise.name, 160), measurement: text(exercise.measurement, 40),
       sets: numeric(exercise.sets), prescription: text(exercise.prescription, 600),
       category: text(exercise.category, 40), optional: Boolean(exercise.optional),
@@ -153,7 +153,7 @@ function planSnapshot(state, plan) {
       "기존 증량 및 회복 조건을 우회하지 않는다. 여러 주요 운동 부하를 동시에 올리지 않는다. 명확한 이유가 없으면 현재 계획을 유지한다.",
       "제안 적용 표시는 사용자의 결정 기록이며 운동 처방을 자동 변경하지 않는다.",
       ...(builtin ? [STRENGTH_PROGRESSION.effort, STRENGTH_PROGRESSION.load, OPTIONAL_RECOVERY_RULE.copy, RUN_QUALITY_PROGRESSION.progression,
-        "Long runs advance only after the recorded stage target at easy conversational effort and normal next-morning recovery; repeat or step back otherwise. Block 2 requires two qualified 10 km runs, RPE ≤4 and stable following-morning recovery. Existing explicit acceptance is still required.",
+        "Long runs advance only after completing the stage with stable symptoms, easy effort (RPE ≤4 or confirmed conversational effort if RPE is missing) and normal next-morning recovery. Compare the next distance with the past 30 days, especially after a break. Block 2 requires two qualified 10 km runs. Existing explicit acceptance is still required.",
         ...PULL_UP_STEPS.map((step) => `${step.label}: ${step.prescription}. ${step.target} ${step.next}`)] :
         ["선택한 사용자 정의 계획에는 앱의 자동 증량 안내가 적용되지 않는다. 현재 스냅샷은 과거 처방을 입증하지 않는다."]),
     ],

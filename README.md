@@ -4,6 +4,10 @@ A private, mobile-first workout and health log built around the included evidenc
 site: no account, server, database, or paid service is required for workout logging. Optional Weekly AI Review can use
 a separately configured backend and OpenAI API; its default mock mode requires neither.
 
+See the [weekly schedule and evidence review for training in your 40s](WORKOUT_PLAN.md#training-in-your-40s).
+Monday bike intervals are optional in Block 1. Thursday speed work replaces them in Block 2.
+Unchecked optional sets stay out of the completion count. The Week view reports cardio time across intensities.
+
 ## Add another weekly plan
 
 Create `plans/your-plan/plan.json` and push it to `main`. The build discovers valid plan folders automatically and adds
@@ -94,7 +98,7 @@ replacing the planned exercise or rewriting earlier logs. Friday uses Bird Dog b
 your shoulders, choose supine heel slides in **Alternatives**. Supine abdominal bracing is also available.
 
 Pull-up sessions include a six-step performance roadmap with separate same-day technique and following-morning
-recovery checks. The Week view groups the 16 long-run stages into four phases, retains each workout’s assigned stage,
+recovery checks. The Week view groups the 18 long-run stages into four phases, retains each workout’s assigned stage,
 and offers explicit repeat, step-back, and criteria-gated advance actions.
 
 The built-in plan uses a brief Monday lunge-twist warm-up and a separately logged, low-fatigue Wednesday Mobility A

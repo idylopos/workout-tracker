@@ -230,6 +230,17 @@ test("the real built-in plan produces a bounded valid snapshot without invented 
   assert.ok(Buffer.byteLength(JSON.stringify(result)) < 256 * 1024);
 });
 
+test("the speed block review uses the lighter Monday and Thursday prescriptions", () => {
+  const state = createDefaultState();
+  state.settings.block = 2;
+  const result = buildReviewPayload(state, { id: "form-flow", name: "Form / Flow", days: WEEK_PLAN }, { now });
+  assert.equal(validateReviewPayload(result), result);
+  const current = result.plan.snapshot.flatMap((day) => day.exercises);
+  assert.equal(current.some((exercise) => exercise.id === "bicycle-hiit"), false);
+  assert.equal(current.find((exercise) => exercise.id === "kettlebell-swing").optional, true);
+  assert.equal(current.find((exercise) => exercise.id === "barbell-hip-thrust").sets, 2);
+});
+
 test("same-day answers never establish next-morning recovery and null legacy responses are safe", () => {
   const state = createDefaultState();
   state.workoutLogs.today = log("2026-11-04", { response: { readiness: "yes", readinessCheckedOn: "2026-11-04", painLater: 0 } });

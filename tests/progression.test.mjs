@@ -114,11 +114,28 @@ test("a conversational run can qualify without fabricating an RPE", () => {
     coaching: { conversational: "yes" }, coachingPlan: { kind: "run", stage: 1, distance: 4.5, totalStages: 18 } };
   const log = { date: "2026-09-05", response: { readiness: "yes" }, exercises: { "long-run": exercise } };
   assert.equal(progressionAdvice(log, "long-run", {}, today).nextStage, 2);
-  assert.equal(evaluateLongRunProgress(log, "4.5 km").status, "ready");
+  assert.equal(evaluateLongRunProgress(log, "4.5 km", "long-run", today).status, "ready");
   assert.equal(exercise.sets[0].rpe, "");
   exercise.sets[0].rpe = 5;
   assert.equal(progressionAdvice(log, "long-run", {}, today).action, "repeat");
-  assert.equal(evaluateLongRunProgress(log, "4.5 km").status, "repeat");
+  assert.equal(evaluateLongRunProgress(log, "4.5 km", "long-run", today).status, "repeat");
+});
+
+test("the roadmap and next-session advice both wait for real effort and a later recovery check", () => {
+  const exercise = { sets: [{ completed: true, distance: 4.5, rpe: " " }],
+    coachingPlan: { kind: "run", stage: 1, distance: 4.5, totalStages: 18 } };
+  const log = { date: "2026-09-05", response: { readiness: "yes" }, exercises: { "long-run": exercise } };
+  function pending() {
+    assert.equal(progressionAdvice(log, "long-run", {}, today).action, "pending");
+    assert.equal(evaluateLongRunProgress(log, "4.5 km", "long-run", today).status, "pending");
+  }
+  pending();
+  exercise.sets[0].rpe = 3;
+  log.response.readinessCheckedOn = log.date;
+  pending();
+  log.response.readinessCheckedOn = today;
+  assert.equal(progressionAdvice(log, "long-run", {}, today).nextStage, 2);
+  assert.equal(evaluateLongRunProgress(log, "4.5 km", "long-run", today).status, "ready");
 });
 
 test("accepting a load checks direction and leaves the original log intact", () => {
