@@ -524,12 +524,15 @@ test("counts the starting pull-up step on both days and keeps Friday core work l
   );
 });
 
-test("keeps lunge-twist preparation and Mobility A low-volume", () => {
+test("keeps World's Greatest Stretch preparation and Mobility A low-volume", () => {
   const mondayWarmup = WEEK_PLAN.monday.warmup;
   const wednesday = WEEK_PLAN.wednesday.exercises;
   const mobilityA = wednesday.filter((exercise) => exercise.id.startsWith("mobility-a-"));
-  assert.match(mondayWarmup.join(" "), /Lunge twist/);
-  assert.match(mondayWarmup.join(" "), /rotate the upper torso toward the lead leg/);
+  for (const warmup of [mondayWarmup, WEEK_PLAN.thursday.warmup]) {
+    assert.match(warmup.join(" "), /World\u0027s Greatest Stretch · 1 × 4\/side/);
+    assert.match(warmup.join(" "), /rotate chest toward lead leg/);
+    assert.doesNotMatch(warmup.join(" "), /Lunge twist/);
+  }
   assert.equal(mobilityA.length, 5);
   assert.ok(mobilityA.every((exercise) => exercise.sets === 1 && exercise.measurement === "completion"));
   assert.equal(wednesday.at(-1).id, "mobility-a-seated-good-morning");
