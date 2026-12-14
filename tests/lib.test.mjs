@@ -499,7 +499,7 @@ test("counts the starting pull-up step on both days and keeps Friday core work l
   assert.equal(friday.some((exercise) => exercise.id === "push-up-plus"), false);
   assert.equal(friday.some((exercise) => exercise.id === "mobility-b"), false);
   assert.equal(friday.filter((exercise) => exercise.id.startsWith("mobility-b-")).length, 3);
-  assert.ok(["pull-up-progression", "one-arm-cable-row", "db-pullover"].every((id) => !saturday.find((exercise) => exercise.id === id).optional));
+  assert.ok(["pull-up-progression", "one-arm-cable-row", "ez-bar-pullover"].every((id) => !saturday.find((exercise) => exercise.id === id).optional));
   assert.ok(["face-pull", "cable-curl"].every((id) => saturday.find((exercise) => exercise.id === id).optional));
 
   const fractionalChestSets =
@@ -514,7 +514,7 @@ test("counts the starting pull-up step on both days and keeps Friday core work l
     wednesday.find((exercise) => exercise.id === "chest-supported-row").sets +
     saturday.find((exercise) => exercise.id === "pull-up-progression").sets +
     saturday.find((exercise) => exercise.id === "one-arm-cable-row").sets +
-    saturday.find((exercise) => exercise.id === "db-pullover").sets;
+    saturday.find((exercise) => exercise.id === "ez-bar-pullover").sets;
   assert.equal(fractionalChestSets, 12.5);
   assert.equal(directBackSets, 13);
   assert.equal(

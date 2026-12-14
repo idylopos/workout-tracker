@@ -604,8 +604,8 @@
           "category": "Strength"
         },
         {
-          "id": "db-pullover",
-          "name": "Light dumbbell pullover",
+          "id": "ez-bar-pullover",
+          "name": "EZ Bar Pullover",
           "prescription": "2 × 10–15",
           "sets": 2,
           "rest": 90,
@@ -979,6 +979,12 @@
       "action": "Try a few easy reps. Keep your pelvis against the seat as you bend your knees, then return slowly. Use a comfortable range and leave at least 3 reps in reserve.",
       "watch": "Skip this exercise if sitting or curling increases back symptoms or brings on leg pain or tingling. Check how you feel the next morning.",
       "option": ""
+    },
+    "ez-bar-pullover": {
+      "setup": "Lie supported on a bench. Hold a light EZ bar over your chest with both hands and keep a small elbow bend.",
+      "action": "Lower slowly in a comfortable arc, then bring the bar back over your chest without changing the elbow bend.",
+      "watch": "Keep your ribs down. Stop before shoulder pain or painful clicking. Log total kg including the EZ bar and any plates.",
+      "option": "No EZ bar? Use the Dumbbell Pullover alternative and record the weight of the single dumbbell."
     }
   },
   "alternatives": {
@@ -1039,6 +1045,15 @@
         "id": "seated-leg-curl",
         "name": "Seated leg curl",
         "prescription": "2 × 8–12 · controlled return · at least 3 reps in reserve",
+        "sets": 2,
+        "measurement": "weight_reps"
+      }
+    ],
+    "ez-bar-pullover": [
+      {
+        "id": "db-pullover",
+        "name": "Dumbbell Pullover",
+        "prescription": "2 × 10–15",
         "sets": 2,
         "measurement": "weight_reps"
       }
