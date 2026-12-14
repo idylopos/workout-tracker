@@ -85,6 +85,18 @@ test("the readable workout plan is rendered from the built-in plan", async () =>
   assert.match(generated, /Importing values never marks today's exercise complete/);
   assert.match(generated, /skipped weeks do not hide the latest entry/);
   assert.match(generated, /bridge hamstring walkouts/);
-  assert.match(generated, /Monday's lunge twists are a brief dynamic rehearsal/);
+  assert.match(generated, /Monday's and Thursday's World's Greatest Stretch drills are brief dynamic mobility exercises/);
   assert.match(generated, /bridge leg lifts primarily train trunk–pelvic stability/);
+});
+
+test("World’s Greatest Stretch appears only in Monday and Thursday warm-ups", () => {
+  const generated = renderWorkoutPlanMarkdown();
+  const entries = generated.split("\n").filter(line => line.startsWith("- World\u0027s Greatest Stretch"));
+  assert.equal(entries.length, 2);
+  assert.ok(entries.every(line => line.includes("1 × 4/side")));
+  for (const day of ["Monday", "Thursday"]) {
+    const section = generated.split(`### ${day} —`)[1].split("\n### ")[0];
+    assert.match(section, /Bodyweight hip hinge · 8\n- World\u0027s Greatest Stretch[^\n]+\n- Bodyweight box squat/);
+  }
+  assert.doesNotMatch(generated, /Lunge twist ·/);
 });

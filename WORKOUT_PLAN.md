@@ -75,7 +75,7 @@ The lookup searches every earlier completed workout and local draft, so skipped 
 
 ## Mobility placement and limits
 
-Monday's lunge twists are a brief dynamic rehearsal before the squat and jump sequence, not extra working sets. Wednesday
+Monday's and Thursday's World's Greatest Stretch drills are brief dynamic mobility exercises before lower-body strength training, not extra working sets. Wednesday
 Mobility A is performed last (after optional Zone 2 cardio) as one easy round of movement practice. The five-exercise sequence
 itself has not been shown to be uniquely superior: cat–cow, frog rock-backs, lateral lunges, and seated good mornings
 practice comfortable motion, while bridge leg lifts primarily train trunk–pelvic stability.
@@ -211,7 +211,7 @@ Start with tempo. If you run easy on a tired Thursday, keep the same quality ses
 - Easy bicycle · 3–5 min at RPE 2–3
 - Ankle rocks · 8/side
 - Bodyweight hip hinge · 8
-- Lunge twist · 1 × 4/side · step forward, use a shallow comfortable lunge, rotate the upper torso toward the lead leg, then return
+- World's Greatest Stretch · 1 × 4/side · lunge, lower elbow toward instep, rotate chest toward lead leg, then rock hips back to gently straighten front leg. Use support if needed; keep all ranges pain-free.
 - Bodyweight box squat · 8
 - Low step-down · 5/side
 - Glute bridge with breathing · 2 × 8
@@ -433,6 +433,7 @@ Start with tempo. If you run easy on a tired Thursday, keep the same quality ses
 - Evening lifting warm-up · easy bicycle for 3–5 min. If your back is stiff, use Seated leg curl under Trap-bar deadlift → Alternatives. Skip the kettlebell drills, working swings and trap-bar ramp. Warm up with a few light leg curls instead.
 - Ankle rocks · 8/side
 - Bodyweight hip hinge · 8
+- World's Greatest Stretch · 1 × 4/side · lunge, lower elbow toward instep, rotate chest toward lead leg, then rock hips back to gently straighten front leg. Use support if needed; keep all ranges pain-free.
 - Bodyweight box squat · 8
 - Low step-down · 5/side
 - Light kettlebell deadlift · 5
