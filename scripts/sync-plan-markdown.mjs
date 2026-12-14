@@ -170,7 +170,7 @@ The lookup searches every earlier completed workout and local draft, so skipped 
 
 ## Mobility placement and limits
 
-Monday's lunge twists are a brief dynamic rehearsal before the squat and jump sequence, not extra working sets. Wednesday
+Monday's and Thursday's World's Greatest Stretch drills are brief dynamic mobility exercises before lower-body strength training, not extra working sets. Wednesday
 Mobility A is performed last (after optional Zone 2 cardio) as one easy round of movement practice. The five-exercise sequence
 itself has not been shown to be uniquely superior: cat–cow, frog rock-backs, lateral lunges, and seated good mornings
 practice comfortable motion, while bridge leg lifts primarily train trunk–pelvic stability.
