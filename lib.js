@@ -603,6 +603,12 @@ export const EXERCISE_GUIDANCE = {
     "Pull the elbow toward the hip without rotating the torso, then return slowly.",
     "Keep the shoulder away from the ear and use a comfortable reach.",
   ),
+  "ez-bar-pullover": guidance(
+    "Lie supported on a bench. Hold a light EZ bar over your chest with both hands and keep a small elbow bend.",
+    "Lower slowly in a comfortable arc, then bring the bar back over your chest without changing the elbow bend.",
+    "Keep your ribs down. Stop before shoulder pain or painful clicking. Log total kg including the EZ bar and any plates.",
+    "No EZ bar? Use the Dumbbell Pullover alternative and record the weight of the single dumbbell.",
+  ),
   "db-pullover": guidance(
     "Lie supported on a bench, hold one light dumbbell over the chest, and keep a small elbow bend.",
     "Lower only until the shoulders remain comfortable, then bring the weight back over the chest.",
@@ -630,7 +636,13 @@ const birdDog = lift("bird-dog", "Bird Dog", "2 × 5–6 / side · 3–5-sec hol
 const heelSlide = lift("supine-heel-slide", "Supine heel slide with abdominal bracing", "2 × 6–8 / side · slow, short-range slides · log reps per side", 2, 60, "reps");
 const supineBracing = lift("supine-abdominal-bracing", "Supine abdominal bracing", "2 × 5 holds · 5–10 sec each · breathe normally; log holds as reps", 2, 60, "reps");
 
+const ezBarPullover = lift("ez-bar-pullover", "EZ Bar Pullover", "2 × 10–15", 2, 90);
+const dumbbellPullover = lift("db-pullover", "Dumbbell Pullover", "2 × 10–15", 2, 90);
+
 export const EXERCISE_ALTERNATIVES = {
+  [ezBarPullover.id]: [dumbbellPullover],
+  // Reopened legacy workouts retain their original slot and dumbbell default.
+  [dumbbellPullover.id]: [ezBarPullover],
   "zone-2-cycle": [
     ["zone-2-incline-walk", "Incline treadmill walk"],
     ["zone-2-stairmaster", "StairMaster"],
@@ -1077,7 +1089,7 @@ export const WEEK_PLAN = {
         { progression: "pullup" },
       ),
       lift("one-arm-cable-row", "One-arm cable row", "2 × 10–15 / side", 2, 90),
-      lift("db-pullover", "Light dumbbell pullover", "2 × 10–15", 2, 90),
+      ezBarPullover,
       lift("face-pull", "Optional face pull", "2 × 12–20", 2, 75, "weight_reps", { optional: true }),
       lift("cable-curl", "Optional cable curl", "1–2 × 10–15", 2, 75, "weight_reps", { optional: true }),
       activity("pelvic-floor", "Pelvic-floor routine", "5 breaths; 8 × 5-sec holds; 8 quick contractions", "duration", {
@@ -1636,6 +1648,9 @@ export function matchingSessionExercises(log, exerciseId, variantId) {
   if ((log.planId || "form-flow") === "form-flow" && variantId && [birdDog.id, heelSlide.id].includes(exerciseId)) {
     slotIds.push(exerciseId === birdDog.id ? heelSlide.id : birdDog.id);
   }
+  if ((log.planId || "form-flow") === "form-flow" && variantId && [ezBarPullover.id, dumbbellPullover.id].includes(exerciseId)) {
+    slotIds.push(exerciseId === ezBarPullover.id ? dumbbellPullover.id : ezBarPullover.id);
+  }
   return slotIds.flatMap(id => {
     const exercise = log.exercises?.[id];
     if (!exercise?.sets?.some(hasSetContent) || (variantId && (exercise.variantId || id) !== variantId)) return [];
@@ -1906,10 +1921,14 @@ export function formatPace(secondsPerKm) {
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, "0")}`;
 }
 
-// Keep the original core exercise editable when revisiting a pre-change Friday.
+// Keep the original exercise slots editable when revisiting a pre-change workout.
 export function exercisesForSavedWorkout(exercises, log, planId = "form-flow") {
   const saved = log?.exercises;
-  if (planId !== "form-flow" || (!saved?.["reverse-crunch"] && !saved?.[heelSlide.id])) return exercises;
+  if (planId !== "form-flow") return exercises;
+  if (saved?.[dumbbellPullover.id] && !saved[ezBarPullover.id]) {
+    return exercises.map(exercise => exercise.id === ezBarPullover.id ? dumbbellPullover : exercise);
+  }
+  if (!saved?.["reverse-crunch"] && !saved?.[heelSlide.id]) return exercises;
   return exercises.flatMap(exercise => {
     if (exercise.id !== birdDog.id) return [exercise];
     const core = [];

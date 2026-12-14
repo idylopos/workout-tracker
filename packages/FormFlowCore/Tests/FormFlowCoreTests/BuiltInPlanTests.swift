@@ -15,7 +15,7 @@ final class BuiltInPlanTests: XCTestCase {
             .wednesday: ["pull-up-progression", "chest-supported-row", "face-pull", "hammer-curl", "pallof-press", "zone-2-cycle", "mobility-a-cat-cow", "mobility-a-frog", "mobility-a-lateral-lunge", "mobility-a-bridge-march", "mobility-a-seated-good-morning"],
             .thursday: ["kettlebell-swing", "trap-bar-deadlift", "barbell-hip-thrust", "controlled-step-down", "hip-abduction", "seated-calf-raise", "tibialis-raise", "run-2", "pelvic-floor"],
             .friday: ["neutral-incline-db-press", "one-arm-landmine-press", "cable-chest-fly", "cable-scaption", "cross-body-triceps", "cable-external-rotation", "suitcase-carry", "bird-dog", "mobility-b-chest", "mobility-b-shoulder", "mobility-b-adductor"],
-            .saturday: ["long-run", "easy-swim", "pull-up-progression", "one-arm-cable-row", "db-pullover", "face-pull", "cable-curl", "pelvic-floor"],
+            .saturday: ["long-run", "easy-swim", "pull-up-progression", "one-arm-cable-row", "ez-bar-pullover", "face-pull", "cable-curl", "pelvic-floor"],
             .sunday: []
         ]
         for block in 1...2 {
@@ -124,6 +124,12 @@ final class BuiltInPlanTests: XCTestCase {
         XCTAssertEqual(row.alternatives?.map(\.exerciseId), ["chest-supported-db-row"])
         XCTAssertEqual(row.alternatives?.first?.measurement, .weightReps)
         XCTAssertTrue(row.alternatives?.first?.instructions?.contains("kg per dumbbell") == true)
+        let pullover = exercise(plan, day: .saturday, id: "ez-bar-pullover")
+        XCTAssertEqual(pullover.target.sets, 2)
+        XCTAssertEqual(pullover.target.restSeconds, 90)
+        XCTAssertEqual(pullover.alternatives?.map(\.exerciseId), ["db-pullover"])
+        XCTAssertEqual(pullover.alternatives?.first?.measurement, .weightReps)
+        XCTAssertTrue(pullover.instructions?.contains("including the EZ bar") == true)
         let nordic = exercise(plan, day: .monday, id: "assisted-nordic")
         XCTAssertEqual(nordic.alternatives?.map(\.id), ["seated-or-lying-leg-curl", "slider-or-ball-leg-curl", "bridge-hamstring-walkout"])
         XCTAssertTrue(nordic.instructions!.contains("not identical to Nordic eccentric exposure"))

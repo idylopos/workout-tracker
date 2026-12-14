@@ -617,11 +617,12 @@ Start with tempo. If you run easy on a tired Thursday, keep the same quality ses
    - **Do:** Pull the elbow toward the hip without rotating the torso, then return slowly.
    - **Watch:** Keep the shoulder away from the ear and use a comfortable reach.
 
-5. **Light dumbbell pullover** — 2 × 10–15 · rest 1 min 30 sec
+5. **EZ Bar Pullover** — 2 × 10–15 · rest 1 min 30 sec
    - Log as: Weight × reps.
-   - **Setup:** Lie supported on a bench, hold one light dumbbell over the chest, and keep a small elbow bend.
-   - **Do:** Lower only until the shoulders remain comfortable, then bring the weight back over the chest.
-   - **Watch:** Keep the ribs down and do not chase a deep overhead stretch or painful clicking.
+   - **Setup:** Lie supported on a bench. Hold a light EZ bar over your chest with both hands and keep a small elbow bend.
+   - **Do:** Lower slowly in a comfortable arc, then bring the bar back over your chest without changing the elbow bend.
+   - **Watch:** Keep your ribs down. Stop before shoulder pain or painful clicking. Log total kg including the EZ bar and any plates.
+   - **Alternative:** No EZ bar? Use the Dumbbell Pullover alternative and record the weight of the single dumbbell.
 
 6. **Optional face pull** — 2 × 12–20 · optional · rest 1 min 15 sec
    - Log as: Weight × reps.

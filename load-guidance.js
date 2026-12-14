@@ -12,7 +12,7 @@ const CABLE_IDS = new Set([
 
 const MACHINE_IDS = new Set(["seated-leg-curl", "seated-or-lying-leg-curl"]);
 const LANDMINE_IDS = new Set(["half-kneeling-landmine-press", "one-arm-landmine-press"]);
-const BARBELL_IDS = new Set(["trap-bar-deadlift", "barbell-hip-thrust"]);
+const BARBELL_IDS = new Set(["trap-bar-deadlift", "barbell-hip-thrust", "ez-bar-pullover"]);
 
 /** Explain future load entries without interpreting or rewriting historical values. */
 export function loadGuidance(exercise = {}, { builtIn = true } = {}) {
