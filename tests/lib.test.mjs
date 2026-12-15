@@ -108,7 +108,7 @@ test("normalizes a partial persisted state", () => {
   assert.deepEqual(state.sleepLogs, []);
   assert.deepEqual(state.dailySleepLogs, []);
   assert.deepEqual(state.dailyCheckIns, {});
-  assert.equal(state.settings.builtInPlanRevision, 2);
+  assert.equal(state.settings.builtInPlanRevision, 3);
 });
 
 test("finds only recent workouts that still need a following-morning review", () => {
@@ -116,19 +116,19 @@ test("finds only recent workouts that still need a following-morning review", ()
     "2026-08-23": {
       date: "2026-08-23",
       dayKey: "sunday",
-      exercises: { run: { measurement: "distance", sets: [{ distance: 5 }] } },
+      exercises: { run: { measurement: "distance", sets: [{ completed: true, distance: 5 }] } },
       response: { painNext: 1 },
     },
     "2026-08-24": {
       date: "2026-08-24",
       dayKey: "monday",
-      exercises: { squat: { measurement: "weight_reps", sets: [{ weight: 50, reps: 8 }] } },
+      exercises: { squat: { measurement: "weight_reps", sets: [{ completed: true, weight: 50, reps: 8 }] } },
       response: { painDuring: 0, painNext: "" },
     },
     "2026-08-25": {
       date: "2026-08-25",
       dayKey: "tuesday",
-      exercises: { press: { measurement: "weight_reps", sets: [{ weight: 20, reps: 10 }] } },
+      exercises: { press: { measurement: "weight_reps", sets: [{ completed: true, weight: 20, reps: 10 }] } },
       response: {},
     },
   };
@@ -142,12 +142,12 @@ test("finds multiple outstanding reviews across a month boundary in newest-first
   const logs = {
     "2026-08-30": {
       date: "2026-08-30",
-      exercises: { run: { measurement: "distance", sets: [{ distance: 5 }] } },
+      exercises: { run: { measurement: "distance", sets: [{ completed: true, distance: 5 }] } },
       response: {},
     },
     "2026-08-31": {
       date: "2026-08-31",
-      exercises: { squat: { measurement: "weight_reps", sets: [{ weight: 50, reps: 8 }] } },
+      exercises: { squat: { measurement: "weight_reps", sets: [{ completed: true, weight: 50, reps: 8 }] } },
       response: { painNext: "" },
     },
   };
@@ -162,12 +162,12 @@ test("daily check-in due items do not duplicate saved or explicitly unknown answ
   const logs = {
     "2026-08-30": {
       date: "2026-08-30",
-      exercises: { run: { measurement: "distance", sets: [{ distance: 5 }] } },
+      exercises: { run: { measurement: "distance", sets: [{ completed: true, distance: 5 }] } },
       response: {},
     },
     "2026-08-31": {
       date: "2026-08-31",
-      exercises: { squat: { measurement: "weight_reps", sets: [{ weight: 50, reps: 8 }] } },
+      exercises: { squat: { measurement: "weight_reps", sets: [{ completed: true, weight: 50, reps: 8 }] } },
       response: { painNext: 1 },
     },
   };
@@ -676,11 +676,11 @@ test("summarizes strength sessions and estimated best performance", () => {
   const logs = {
     first: {
       date: "2026-07-01",
-      exercises: { press: { measurement: "weight_reps", sets: [{ weight: 20, reps: 10 }] } },
+      exercises: { press: { measurement: "weight_reps", sets: [{ completed: true, weight: 20, reps: 10 }] } },
     },
     second: {
       date: "2026-07-08",
-      exercises: { press: { measurement: "weight_reps", sets: [{ weight: 22, reps: 8 }] } },
+      exercises: { press: { measurement: "weight_reps", sets: [{ completed: true, weight: 22, reps: 8 }] } },
     },
   };
   const summary = summarizeExercise(logs, "press");
@@ -699,8 +699,8 @@ test("summarizes loaded carries as weight-distance work", () => {
           "suitcase-carry": {
             measurement: "weight_distance",
             sets: [
-              { weight: 20, distance: 30 },
-              { weight: 22, distance: 25 },
+              { completed: true, weight: 20, distance: 30 },
+              { completed: true, weight: 22, distance: 25 },
             ],
           },
         },
@@ -829,8 +829,8 @@ test("distinguishes untouched records and day notes from partial workouts", () =
   assert.equal(workoutRecordKind({ ...empty, extraActivities: [{ sets: [{ averageHeartRate: 120 }] }] }), "workout");
   const logs = { empty, note, workout };
   const overview = summarizeProgressOverview(logs, [], "2026-08-25");
-  assert.equal(overview.workouts, 1);
-  assert.equal(overview.activeWeeks, 1);
+  assert.equal(overview.workouts, 0);
+  assert.equal(overview.activeWeeks, 0);
   assert.equal(overview.dueReviews, 0);
   assert.equal(findPreviousSession(logs, "monday", "2026-08-31"), workout);
 });

@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { summarizeExercise } from "../lib.js";
 
 function log(date, measurement, sets) {
-  return { date, exercises: { exercise: { measurement, sets } } };
+  return { date, exercises: { exercise: { measurement, sets: sets.map(set => ({ completed: true, ...set })) } } };
 }
 
 test("Progress exposes dates, recorded results, plotted estimates, and work units", () => {

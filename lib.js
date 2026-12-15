@@ -134,6 +134,16 @@ export function hasSetContent(set) {
   });
 }
 
+// Save partial entries for editing, but count only explicitly finished sets.
+function isCompleted(set) {
+  return set?.completed === true;
+}
+
+export function completedSetCount(log) {
+  const entries = [...Object.values(log?.exercises || {}), ...(log?.extraActivities || [])];
+  return entries.reduce((total, entry) => total + (entry?.sets?.filter(isCompleted).length || 0), 0);
+}
+
 export function workoutRecordKind(log) {
   if (!log) return "empty";
   const activities = [...Object.values(log.exercises || {}), ...(log.extraActivities || [])];
@@ -336,6 +346,7 @@ export const EXERCISE_GUIDANCE = {
     "Place the rear foot on a low bench and keep enough distance for the front heel to stay down.",
     "Lower mostly through the front leg, then push through the whole front foot to rise.",
     "Use support for balance. Keep the front knee tracking with the toes and use a comfortable depth.",
+    "Use the two-dumbbell alternative to record kg per dumbbell and reps per leg.",
   ),
   "assisted-nordic": guidance(
     "Kneel on padding with the ankles firmly anchored; use a band or hands for assistance.",
@@ -344,12 +355,12 @@ export const EXERCISE_GUIDANCE = {
     "No ankle anchor or band: use bridge hamstring walkouts for 2 × 6–10. If available, use slider or stability-ball leg curls for 2 × 8–12, or a seated/lying leg-curl machine for 2 × 8–12. Move slowly; these preserve knee-flexion hamstring work but are not identical to Nordic eccentric exposure.",
   ),
   "hip-abduction": guidance(
-    "Set the machine or cable so the pelvis stays level and the working leg begins under control.",
-    "Move the thigh outward without leaning, pause briefly, and return slowly.",
+    "On the machine, place both thighs against the pads. For a cable, attach the ankle cuff and use a support.",
+    "Move outward without leaning, pause briefly, and return slowly. On a cable, finish both sides before checking the set.",
     "Use a range that comes from the hip rather than twisting the pelvis or turning the toes far outward.",
   ),
   "standing-calf-raise": guidance(
-    "Stand tall with the ball of the foot secure and use light hand support.",
+    "Stand tall with the balls of both feet secure. Use light hand support when available.",
     "Rise onto the toes, pause at the top, then lower under control through a comfortable stretch.",
     "Keep the ankle tracking straight; do not bounce or roll onto the outer edge of the foot.",
   ),
@@ -362,6 +373,11 @@ export const EXERCISE_GUIDANCE = {
     "Lean against a wall with heels on the floor and feet slightly forward.",
     "Lift the forefeet and toes toward the shins, pause, then lower slowly.",
     "Keep the heels planted and shorten the stance if the front of the shin cramps.",
+  ),
+  "tibialis-raise-plates": guidance(
+    "For a shared plate-loaded tib bar, sit with the feet supported by the bar and room to move the ankles.",
+    "Lift both forefeet toward the shins together and lower slowly. Count one lift and return as one rep.",
+    "Use the same bar when comparing the plates added across sessions.",
   ),
   "copenhagen-plank": guidance(
     "Lie side-on with the top knee supported on a bench and the lower knee bent beneath you.",
@@ -429,8 +445,8 @@ export const EXERCISE_GUIDANCE = {
     "Keep the ribs down and shoulders away from the ears; use a painless path.",
   ),
   "hammer-curl": guidance(
-    "Stand tall with palms facing each other and elbows near the ribs.",
-    "Curl without moving the upper arms, then lower under control.",
+    "Stand tall with palms facing each other and elbows near the ribs. Record kg per dumbbell.",
+    "Curl without moving the upper arms, then lower under control. Ten curls on each arm count as 10 reps, even when alternating.",
     "Avoid swinging, leaning back, or letting the shoulders roll forward.",
   ),
   "kneeling-cable-crunch": guidance(
@@ -632,6 +648,65 @@ const lift = (id, name, prescription, sets, rest = 90, measurement = "weight_rep
   ...options,
 });
 
+// Keep the plan slot stable. Even the default gets its own recording ID so
+// earlier entries without equipment never become a machine or bodyweight log.
+function equipmentOptions(id, name, target, rest, choices) {
+  return choices.map(([key, equipment, cue, perLeg = false]) => {
+    const labels = {};
+    if (perLeg || id === "controlled-step-down") labels.reps = "Reps / leg";
+    if (["stack", "machine", "cable"].includes(key)) labels.weight = "Stack";
+    if (key === "two-db") labels.weight = "Each DB";
+    if (key === "shared" || key === "plates") labels.weight = "All plates";
+    if (key === "independent") labels.weight = "Plates / side";
+    return lift(`${id}-${key}`, `${name} · ${equipment}`, `${target}${perLeg ? " / leg" : ""} · ${cue}`,
+      2, rest, key === "bodyweight" ? "reps" : "weight_reps", { equipment, recordingCue: cue, labels });
+  });
+}
+
+export const EQUIPMENT_OPTIONS = {
+  "hip-abduction": equipmentOptions("hip-abduction", "Hip abduction", "2 × 12–20", 75, [
+    ["machine", "Machine stack", "Log the displayed kg once. Both legs together count as one rep."],
+    ["cable", "Single cable", "Log the working stack in kg and reps per leg. Finish both legs for one set.", true],
+  ]),
+  "standing-calf-raise": equipmentOptions("standing-calf-raise", "Standing calf raise", "2 × 8–15", 75, [
+    ["bodyweight", "Bodyweight", "Log reps only. Raise both heels together for one rep."],
+    ["one-db", "One dumbbell", "Log the single dumbbell in kg. Count both heels together as one rep."],
+    ["two-db", "Two dumbbells", "Log kg per dumbbell. Count both heels together as one rep."],
+    ["machine", "Machine stack", "Log the displayed kg once. Count both heels together as one rep."],
+  ]),
+  "seated-calf-raise": equipmentOptions("seated-calf-raise", "Seated calf raise", "2 × 10–15", 75, [
+    ["stack", "Machine stack", "Log the displayed kg once."],
+    ["shared", "Shared lever", "Add all plates on the shared lever. Two 10 kg plates = 20 kg. Exclude the machine."],
+    ["independent", "Separate levers", "Log plates per side. 10 kg on each lever = 10 kg. Exclude the machine.", true],
+  ]),
+  "tibialis-raise": equipmentOptions("tibialis-raise", "Tibialis raise", "2 × 12–20", 60, [
+    ["bodyweight", "Bodyweight", "Log reps only. Lift both forefeet together for one rep."],
+    ["plates", "Plate-loaded", "Log the sum of plates added to the shared tib bar. Exclude the bar."],
+  ]),
+  "controlled-step-down": equipmentOptions("controlled-step-down", "Controlled step-down", "2 × 6–10 / leg · 3-sec lowering", 90, [
+    ["bodyweight", "Bodyweight", "Log reps per leg only. Finish both legs for one set."],
+    ["one-db", "One dumbbell", "Log the single dumbbell in kg and reps per leg."],
+    ["two-db", "Two dumbbells", "Log kg per dumbbell and reps per leg."],
+    ["vest", "Weighted vest", "Log the vest's added kg only and reps per leg. Exclude body weight."],
+  ]),
+};
+
+function equipmentLift(id) {
+  const [primary] = EQUIPMENT_OPTIONS[id];
+  return { ...primary, id, recordingId: primary.id };
+}
+
+export function equipmentChoices(exercise, saved) {
+  const choices = EQUIPMENT_OPTIONS[exercise.id];
+  if (!choices || !saved?.measurement || saved.variantId) return choices;
+  // An older entry can be edited as recorded, without guessing its equipment.
+  return [{
+    id: exercise.id, name: saved.name || exercise.id, equipment: "Unspecified (older log)",
+    prescription: "Equipment was not recorded. Keep the original convention for this entry.",
+    sets: saved.sets?.length || exercise.sets, measurement: saved.measurement,
+  }, ...choices];
+}
+
 const birdDog = lift("bird-dog", "Bird Dog", "2 × 5–6 / side · 3–5-sec holds · log reps per side", 2, 60, "reps");
 const heelSlide = lift("supine-heel-slide", "Supine heel slide with abdominal bracing", "2 × 6–8 / side · slow, short-range slides · log reps per side", 2, 60, "reps");
 const supineBracing = lift("supine-abdominal-bracing", "Supine abdominal bracing", "2 × 5 holds · 5–10 sec each · breathe normally; log holds as reps", 2, 60, "reps");
@@ -639,7 +714,19 @@ const supineBracing = lift("supine-abdominal-bracing", "Supine abdominal bracing
 const ezBarPullover = lift("ez-bar-pullover", "EZ Bar Pullover", "2 × 10–15", 2, 90);
 const dumbbellPullover = lift("db-pullover", "Dumbbell Pullover", "2 × 10–15", 2, 90);
 
+// The entered load and progression target are always for one dumbbell here.
+// A generic split squat or an older, unspecified equipment slot has no such guarantee.
+const pairedDumbbellIds = new Set([
+  "neutral-db-bench", "neutral-incline-db-press", "hammer-curl", "chest-supported-db-row",
+  "standing-calf-raise-two-db", "controlled-step-down-two-db", "bulgarian-split-squat-two-db",
+]);
+
+export function usesTwoDumbbells(id) {
+  return pairedDumbbellIds.has(id);
+}
+
 export const EXERCISE_ALTERNATIVES = {
+  ...Object.fromEntries(Object.entries(EQUIPMENT_OPTIONS).map(([id, variants]) => [id, variants.slice(1)])),
   [ezBarPullover.id]: [dumbbellPullover],
   // Reopened legacy workouts retain their original slot and dumbbell default.
   [dumbbellPullover.id]: [ezBarPullover],
@@ -656,6 +743,9 @@ export const EXERCISE_ALTERNATIVES = {
   })),
   "chest-supported-row": [
     { id: "chest-supported-db-row", name: "Chest-supported neutral-grip dumbbell row", prescription: "3 × 6–10 · log kg per dumbbell (12.5 kg each = 12.5 kg)", sets: 3, measurement: "weight_reps" },
+  ],
+  "bulgarian-split-squat": [
+    { id: "bulgarian-split-squat-two-db", name: "Bulgarian split squat · Two dumbbells", prescription: "2 × 8–10 / leg · log kg per dumbbell", sets: 2, measurement: "weight_reps" },
   ],
   "trap-bar-deadlift": [
     { id: "seated-leg-curl", name: "Seated leg curl", prescription: "2 × 8–12 · controlled return · at least 3 reps in reserve", sets: 2, measurement: "weight_reps" },
@@ -868,9 +958,9 @@ export const WEEK_PLAN = {
       lift("box-squat", "Box squat", "3 × 5–8 · If using a barbell, log total weight incl. bar", 3, 150),
       lift("bulgarian-split-squat", "Bulgarian split squat", "2 × 8–10 / leg", 2, 120),
       lift("assisted-nordic", "Assisted Nordic hamstring", "1–2 × 3–5", 2, 120, "reps"),
-      lift("hip-abduction", "Machine or cable hip abduction", "2 × 12–20", 2, 75),
-      lift("standing-calf-raise", "Standing calf raise", "2 × 8–15", 2, 75),
-      lift("tibialis-raise", "Tibialis raise", "2 × 12–20", 2, 60),
+      equipmentLift("hip-abduction"),
+      equipmentLift("standing-calf-raise"),
+      equipmentLift("tibialis-raise"),
       lift("copenhagen-plank", "Short-lever Copenhagen plank", "2 × 15–25 sec / side", 2, 60, "duration"),
       activity(
         "bicycle-hiit",
@@ -907,9 +997,9 @@ export const WEEK_PLAN = {
       ),
       lift("neutral-db-bench", "Neutral-grip dumbbell bench press", "3 × 6–10", 3, 150),
       lift("cable-chest-fly", "Cable chest fly", "2 × 10–15 · comfortable shoulder range", 2, 90),
-      lift("cable-lateral-raise", "Cable lateral raise", "3 × 12–20 · stop before shrugging", 3, 75),
+      lift("cable-lateral-raise", "Cable lateral raise", "3 × 12–20 / side · stop before shrugging", 3, 75),
       lift("rope-pressdown", "Rope triceps press-down", "2 × 10–15", 2, 75),
-      lift("cable-external-rotation", "Cable external rotation", "2 × 12–20", 2, 60),
+      lift("cable-external-rotation", "Cable external rotation", "2 × 12–20 / side", 2, 60),
       lift("kneeling-cable-crunch", "Kneeling cable crunch", "3 × 8–15 · controlled spinal flexion", 3, 90),
       activity("easy-run", "Easy run", "Block 1: 30 min, RPE 2–4 · Block 2: 30–40 min + 4 × 20-sec strides", "distance_time"),
       activity("pelvic-floor", "Pelvic-floor routine", "5 breaths; 8 × 5-sec holds with full relaxation; 8 quick contractions", "duration", {
@@ -945,7 +1035,7 @@ export const WEEK_PLAN = {
       ),
       lift("chest-supported-row", "Chest-supported neutral-grip row (machine / legacy)", "3 × 6–10 · log machine setting", 3, 120),
       lift("face-pull", "Face pull", "3 × 12–20 · controlled rear-delt focus", 3, 75),
-      lift("hammer-curl", "Neutral-grip hammer curl", "2 × 8–15", 2, 75),
+      lift("hammer-curl", "Neutral-grip hammer curl", "2 × 8–15 / side · alternating or together, count reps per arm", 2, 75),
       lift(
         "pallof-press",
         "Pallof press",
@@ -1002,10 +1092,10 @@ export const WEEK_PLAN = {
       lift("kettlebell-swing", "Kettlebell swing", "2 × 8–10 · stop when hip speed drops · Block 2: skip initially, then optional after recovery is stable", 2, 90),
       lift("trap-bar-deadlift", "Trap-bar deadlift", "3 × 4–6 · Log total weight incl. bar", 3, 180),
       lift("barbell-hip-thrust", "Barbell hip thrust", "Block 1: 3 × 8–12 · Block 2: 2 × 8–12 while adapting to quality running · Log total weight incl. bar", 3, 150),
-      lift("controlled-step-down", "Controlled step-down", "2 × 6–10 / leg · 3-sec lowering", 2, 90),
-      lift("hip-abduction", "Machine or cable hip abduction", "2 × 12–20", 2, 75),
-      lift("seated-calf-raise", "Seated calf raise", "2 × 10–15", 2, 75),
-      lift("tibialis-raise", "Tibialis raise", "2 × 12–20", 2, 60),
+      equipmentLift("controlled-step-down"),
+      equipmentLift("hip-abduction"),
+      equipmentLift("seated-calf-raise"),
+      equipmentLift("tibialis-raise"),
       activity("pelvic-floor", "Pelvic-floor routine", "5 breaths; 8 × 5-sec holds; 8 quick contractions", "duration", {
         category: "Recovery",
       }),
@@ -1034,12 +1124,12 @@ export const WEEK_PLAN = {
       lift(
         "cable-scaption",
         "One-arm cable scaption raise (side delt)",
-        "3 × 12–20 · raise only through a fully comfortable range; otherwise use the guide’s substitute",
+        "3 × 12–20 / side · use a comfortable range or the guide’s substitute",
         3,
         75,
       ),
-      lift("cross-body-triceps", "Cross-body cable triceps extension", "2 × 10–15", 2, 75),
-      lift("cable-external-rotation", "Cable external rotation", "2 × 12–20", 2, 60),
+      lift("cross-body-triceps", "Cross-body cable triceps extension", "2 × 10–15 / side", 2, 75),
+      lift("cable-external-rotation", "Cable external rotation", "2 × 12–20 / side", 2, 60),
       lift(
         "suitcase-carry",
         "Suitcase carry",
@@ -1174,7 +1264,7 @@ export function createDefaultState() {
       pullupStep: 1,
       weekOffset: 0,
       activePlanId: "form-flow",
-      builtInPlanRevision: 2,
+      builtInPlanRevision: 3,
     },
     exerciseConfigs: {},
     workoutLogs: {},
@@ -1251,11 +1341,16 @@ export function normalizeState(value) {
   settings.block = Number(settings.block) === 2 ? 2 : 1;
   settings.longRunWeek = Math.max(1, Math.min(52, Number(settings.longRunWeek) || 1));
   settings.pullupStep = Math.max(1, Math.min(PULL_UP_STEPS.length, Number(settings.pullupStep) || 1));
-  settings.builtInPlanRevision = 2;
+  settings.builtInPlanRevision = Math.max(previousBuiltInPlanRevision, fallback.settings.builtInPlanRevision);
   const exerciseConfigs =
     value.exerciseConfigs && typeof value.exerciseConfigs === "object" ? { ...value.exerciseConfigs } : {};
   if (previousBuiltInPlanRevision < 2 && exerciseConfigs["suitcase-carry"] === "weight_reps") {
     delete exerciseConfigs["suitcase-carry"];
+  }
+  // Older versions could save the machine leg curl's measurement on the Nordic slot.
+  // Reset just that inherited default once, leaving saved workouts and drafts intact.
+  if (previousBuiltInPlanRevision < 3 && exerciseConfigs["assisted-nordic"] === "weight_reps") {
+    delete exerciseConfigs["assisted-nordic"];
   }
   const sourceWorkoutLogs = value.workoutLogs && typeof value.workoutLogs === "object" ? value.workoutLogs : {};
   const sourceWorkoutDrafts =
@@ -1440,7 +1535,7 @@ export function findOutstandingRecoveryLogs(workoutLogs, today = toIsoDate(), lo
       const hasFollowingMorning =
         ["yes", "no"].includes(response.readiness) ||
         (response.readiness !== "unknown" && response.painNext !== undefined && response.painNext !== null && response.painNext !== "");
-      return !hasFollowingMorning && workoutRecordKind(log) === "workout";
+      return !hasFollowingMorning && completedSetCount(log) > 0;
     })
     .sort(([, a], [, b]) => b.date.localeCompare(a.date))
     .map(([key, log]) => ({ key, date: log.date, dayKey: log.dayKey || dateToDayKey(log.date) }));
@@ -1479,7 +1574,7 @@ export function eveningCheckInItems(workoutLogs, date, hour, dailyRecord = {}, s
     !savedThisVisit.includes(key) && !(dailyRecord.laterUnknown || []).includes(key) &&
     (!log.savedAt || nowMs - Date.parse(log.savedAt) >= 60 * 60 * 1000) &&
     normalizeResponseRating(log.response?.painLater, log.response?.scaleVersion) === "" &&
-    Object.values(log.exercises || {}).some((exercise) => exercise.sets?.some((set) => set.completed)))
+    completedSetCount(log) > 0)
     .map(([key, log]) => ({ type: "later", key, date: log.date, dayKey: log.dayKey }));
 }
 
@@ -1511,7 +1606,7 @@ export function summarizeProgressOverview(workoutLogs = {}, dailySleepLogs = [],
   const currentEnd = toIsoDate(addDays(todayDate, 1));
   const previousStart = toIsoDate(addDays(todayDate, -55));
   const recentSleepStart = toIsoDate(addDays(todayDate, -6));
-  const logs = Object.values(workoutLogs || {}).filter((log) => log?.date && workoutRecordKind(log) === "workout");
+  const logs = Object.values(workoutLogs || {}).filter((log) => log?.date && completedSetCount(log) > 0);
   const sessionsInRange = (start, end) =>
     new Set(logs.filter((log) => log.date >= start && log.date < end).map((log) => log.date)).size;
   const currentLogs = logs
@@ -1700,6 +1795,7 @@ function cardioEntryMetrics(entry) {
   }
   return entry.sets.reduce(
     (summary, set) => {
+      if (!isCompleted(set)) return summary;
       const seconds = numeric(set.minutes) * 60 + numeric(set.seconds);
       const distance = numeric(set.distance);
       const calories = numeric(set.calories);
@@ -1711,8 +1807,7 @@ function cardioEntryMetrics(entry) {
         summary.rpeTotal += numeric(set.rpe);
         summary.rpeCount += 1;
       }
-      summary.hasActivity ||= Boolean(set.completed || seconds > 0 || distance > 0 || calories > 0 || hasRpe ||
-        numeric(set.averageRpm) > 0 || numeric(set.averageHeartRate) > 0);
+      summary.hasActivity = true;
       return summary;
     },
     { seconds: 0, distance: 0, calories: 0, rpeTotal: 0, rpeCount: 0, hasActivity: false },
@@ -1789,11 +1884,11 @@ function bestLoadedSetMetric(measurement, sets) {
   return { value: null, label, volume: null };
 }
 
-function bestSetMetric(measurement, sets = []) {
-  if (!sets.length) return { value: 0, label: "—", volume: 0 };
+function bestSetMetric(measurement, recordedSets) {
+  const sets = recordedSets.filter(isCompleted);
   if (measurement === "completion") {
-    const completed = sets.filter((set) => set.completed).length;
-    return { value: completed, label: `${completed} / ${sets.length} rounds`, volume: completed };
+    const completed = sets.length;
+    return { value: completed, label: `${completed} / ${recordedSets.length} rounds`, volume: completed };
   }
   if (measurement === "weight_reps" || measurement === "weight_distance") return bestLoadedSetMetric(measurement, sets);
   if (measurement === "assisted_reps") {
@@ -1828,13 +1923,17 @@ function bestSetMetric(measurement, sets = []) {
 
 function hasExerciseResults(exercise) {
   return (exercise?.sets || []).some((set) => {
-    if (exercise.measurement === "completion") return set.completed === true;
+    if (!isCompleted(set)) return false;
+    if (exercise.measurement === "completion") return true;
     return ["reps", "distance", "minutes", "seconds"].some((key) => numeric(set[key]) > 0);
   });
 }
 
 export function progressExerciseOptions(exercises, workoutLogs, preferredId) {
-  const byId = new Map(exercises.map(exercise => [exercise.id, { ...exercise, sessions: 0, latestDate: "" }]));
+  const byId = new Map(exercises.map(exercise => {
+    const id = exercise.recordingId || exercise.id;
+    return [id, { ...exercise, id, sessions: 0, latestDate: "" }];
+  }));
   for (const log of Object.values(workoutLogs)) {
     for (const [slotId, entry] of Object.entries(log.exercises || {})) {
       if (!hasExerciseResults(entry)) continue;
@@ -1863,6 +1962,7 @@ export function summarizeExercise(workoutLogs, exerciseId) {
       .map(([, entry]) => ({
         date: log.date,
         measurement: entry.measurement,
+        paired: entry.measurement === "weight_reps" && (log.planId || "form-flow") === "form-flow" && usesTwoDumbbells(exerciseId),
         ...bestSetMetric(entry.measurement, entry.sets),
       })))
     .sort((a, b) => a.date.localeCompare(b.date));
@@ -1873,13 +1973,21 @@ export function summarizeExercise(workoutLogs, exerciseId) {
   const entries = allEntries.filter((entry) => entry.measurement === latestMeasurement);
   const measuredEntries = entries.filter((entry) => entry.value !== null);
   const best = [...measuredEntries].sort((a, b) => b.value - a.value)[0];
-  const totalVolume = measuredEntries.reduce((sum, entry) => sum + entry.volume, 0);
+  const recordedVolume = measuredEntries.reduce((sum, entry) => sum + entry.volume, 0);
+  const totalVolume = measuredEntries.reduce((sum, entry) => sum + entry.volume * (entry.paired ? 2 : 1), 0);
+  const formatWork = value => Number.isInteger(value) ? value.toLocaleString() : value.toFixed(1);
+  const metric = exerciseTrendMetric(latestMeasurement);
+  if (measuredEntries.some(entry => entry.paired)) {
+    const perLeg = ["controlled-step-down-two-db", "bulgarian-split-squat-two-db"].includes(exerciseId);
+    metric.totalLabel = perLeg ? "Both dumbbells per leg (kg × reps)" : "Both dumbbells (kg × reps)";
+    metric.note = `Work as entered is ${formatWork(recordedVolume)} kg × reps. Combined work counts both dumbbells once per logged rep. Best set and estimated max use kg per dumbbell. ${metric.note}`;
+  }
   return {
     sessions: allEntries.length,
     latest: entries.at(-1).label,
     best: best?.label || "—",
-    volume: !best ? "—" : Number.isInteger(totalVolume) ? totalVolume.toLocaleString() : totalVolume.toFixed(1),
-    metric: exerciseTrendMetric(latestMeasurement),
+    volume: !best ? "—" : formatWork(totalVolume),
+    metric,
     points: measuredEntries.map((entry) => ({ date: entry.date, value: entry.value, label: entry.label })),
   };
 }

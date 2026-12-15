@@ -1,5 +1,5 @@
 import { loadReviewContext, mountLoadPicker } from "./load-picker.js";
-import { loadGuidance } from "./load-guidance.js";
+import { loadGuidance, recordingLabels } from "./load-guidance.js";
 import { summarizeBodyMeasurements } from "./body-trends.js";
 import { mountReviewUi } from "./review-ui.js";
 import { reviewConfig } from "./review-config.js";
@@ -24,10 +24,12 @@ import {
   bodyMeasurementPoints,
   bodyMeasurementValue,
   changeSetMeasurement,
+  completedSetCount,
   createDefaultState,
   countQualifiedLongRuns,
   dateToDayKey,
   dayForBlock,
+  equipmentChoices,
   evaluateLongRunProgress,
   exercisesForSavedWorkout,
   eveningCheckInItems,
@@ -445,6 +447,17 @@ function openVaultDialog(mode, storedVault = null, initialState = null) {
   });
 }
 
+async function useUnlockedVault(result) {
+  state = normalizeState(result.state);
+  storageMode = "encrypted";
+  vaultKey = result.key;
+  vaultSalt = result.salt;
+  vaultIterations = result.iterations;
+  if (state.exerciseConfigs["assisted-nordic"] !== result.state.exerciseConfigs?.["assisted-nordic"]) {
+    await persistState();
+  }
+}
+
 async function initializeVault() {
   while (true) {
     const stored = localStorage.getItem(VAULT_STORAGE_KEY);
@@ -460,11 +473,7 @@ async function initializeVault() {
         ? null
         : await restoreRememberedUnlock(parsed);
       if (remembered) {
-        state = normalizeState(remembered.state);
-        storageMode = "encrypted";
-        vaultKey = remembered.key;
-        vaultSalt = remembered.salt;
-        vaultIterations = remembered.iterations;
+        await useUnlockedVault(remembered);
         return;
       }
       const access = await openVaultDialog("unlock", parsed);
@@ -476,11 +485,7 @@ async function initializeVault() {
         scheduleUnlockExpiry();
         continue;
       }
-      state = normalizeState(access.result.state);
-      storageMode = "encrypted";
-      vaultKey = access.result.key;
-      vaultSalt = access.result.salt;
-      vaultIterations = access.result.iterations;
+      await useUnlockedVault(access.result);
       await configureRememberedUnlock(access.result, access.remember);
       return;
     }
@@ -1879,12 +1884,18 @@ function applyExerciseVariant(card, exercise, variant, { resetSets = false } = {
   setupExerciseGuidance(card, EXERCISE_GUIDANCE[variant.id] ? { id: variant.id } : exercise);
   card.dataset.variantId = variant.id;
   card.dataset.variantName = variant.name;
+  if (variant.equipment) {
+    $(".equipment-select", card).value = variant.id;
+    if (variant.id !== exercise.id) card.dataset.equipment = variant.equipment;
+    else delete card.dataset.equipment;
+  }
   card.dataset.defaultSets = variant.sets;
   $(".exercise-name", card).textContent = variant.name;
   $(".exercise-prescription", card).textContent = variant.prescription;
-  card.classList.toggle("has-selected-alternative", !variant.original);
+  const isAlternative = !variant.original && !variant.equipment;
+  card.classList.toggle("has-selected-alternative", isAlternative);
   const selectedTag = $(".selected-alternative-tag", card);
-  selectedTag?.classList.toggle("is-hidden", variant.original);
+  selectedTag?.classList.toggle("is-hidden", !isAlternative);
 
   $$(".alternative-choice", card).forEach((button) => {
     const selected = button.dataset.variantId === variant.id;
@@ -1899,7 +1910,50 @@ function applyExerciseVariant(card, exercise, variant, { resetSets = false } = {
   }
 }
 
+function confirmVariantChange(current, next) {
+  const dialog = $("#variant-dialog");
+  $("#variant-detail").textContent =
+    `Switching to ${next} clears the sets entered for ${current} in this workout. Other dates stay unchanged.`;
+  dialog.returnValue = "keep";
+  return new Promise(resolve => {
+    dialog.addEventListener("close", () => resolve(dialog.returnValue === "switch"), { once: true });
+    dialog.showModal();
+  });
+}
+
 function setupExerciseAlternatives(card, exercise, savedExercise) {
+  async function changeVariant(variant) {
+    if (card.dataset.variantId === variant.id) return true;
+    if (collectSetRows(card).some(hasEnteredSetValues)) {
+      const confirmed = await confirmVariantChange(card.dataset.variantName, variant.name);
+      if (!confirmed || !card.isConnected) return false;
+    }
+    applyExerciseVariant(card, exercise, variant, { resetSets: true });
+    updatePreviousExerciseState(card, exercise);
+    if (exercise.id === "trap-bar-deadlift") applyThursdaySelection();
+    markWorkoutDirty();
+    updateSessionProgress();
+    showToast(`${variant.name} selected for this workout.`);
+    return true;
+  }
+
+  // For equipment choices, the setup determines the fields and history together.
+  if (activePlan.id === BUILT_IN_PLAN.id && exercise.recordingId) {
+    const options = equipmentChoices(exercise, savedExercise);
+    const select = $(".equipment-select", card);
+    $(".measurement-select", card).closest("label").classList.add("is-hidden");
+    select.closest("label").classList.remove("is-hidden");
+    select.setAttribute("aria-label", `Equipment for ${exercise.name.split(" · ")[0]}`);
+    for (const option of options) select.add(new Option(option.equipment, option.id));
+    select.addEventListener("change", () => {
+      const choice = options[select.selectedIndex];
+      // Keep the displayed setup and its inputs in sync until the user confirms.
+      select.value = card.dataset.variantId;
+      void changeVariant(choice);
+    });
+    return options.find(option => option.id === savedExercise?.variantId) || options[0];
+  }
+
   const variants = exerciseVariants(exercise);
   if (variants.length === 1) return null;
 
@@ -1920,27 +1974,10 @@ function setupExerciseAlternatives(card, exercise, savedExercise) {
       <strong>${escapeHtml(variant.name)}</strong>
       <small>${escapeHtml(variant.prescription)}</small>
     `;
-    button.addEventListener("click", () => {
-      if (card.dataset.variantId === variant.id) {
-        picker.classList.add("is-hidden");
-        toggle.setAttribute("aria-expanded", "false");
-        return;
-      }
-      const hasEnteredSets = collectSetRows(card).some(hasEnteredSetValues);
-      if (
-        hasEnteredSets &&
-        !window.confirm(`Changing to ${variant.name} will clear the sets entered on this workout. Continue?`)
-      ) {
-        return;
-      }
-      applyExerciseVariant(card, exercise, variant, { resetSets: true });
-      updatePreviousExerciseState(card, exercise);
-      if (exercise.id === "trap-bar-deadlift") applyThursdaySelection();
+    button.addEventListener("click", async () => {
+      if (!(await changeVariant(variant))) return;
       picker.classList.add("is-hidden");
       toggle.setAttribute("aria-expanded", "false");
-      markWorkoutDirty();
-      updateSessionProgress();
-      showToast(`${variant.name} selected for this workout.`);
     });
     choices.append(button);
   });
@@ -1955,10 +1992,17 @@ function setupExerciseAlternatives(card, exercise, savedExercise) {
 }
 
 function exerciseHistory(card, exercise) {
-  return findExerciseHistory(
+  const history = findExerciseHistory(
     state.workoutLogs, exercise.id, selectedDate, activePlan.id,
     state.workoutDrafts, card.dataset.variantId,
   );
+  // A Nordic session recorded under the leaked default may have reps but no load.
+  // Keep its reps usable without reintroducing the empty weight field on import.
+  if (activePlan.id !== "form-flow" || card.dataset.variantId !== "assisted-nordic" ||
+      (state.exerciseConfigs[exercise.id] || exercise.measurement) !== "reps") return history;
+  return history.map(entry => entry.measurement === "weight_reps" &&
+    entry.sets.every(set => set.weight == null || set.weight === "")
+    ? { ...entry, measurement: "reps" } : entry);
 }
 
 function closeExerciseHistory(card, { focus = false } = {}) {
@@ -2006,9 +2050,8 @@ function loadExerciseHistoryEntry(card, exercise, earlier) {
     return false;
   }
   const todaySetCount = $(".set-list", card).children.length || Number(card.dataset.defaultSets);
+  // An import fills this session. Only explicitly choosing Measure changes the default.
   $(".measurement-select", card).value = earlier.measurement;
-  state.exerciseConfigs[exerciseConfigKey(exercise.id)] = earlier.measurement;
-  persistState();
   renderSetRows(card, earlier.measurement, preparePreviousSets(earlier.sets, todaySetCount, earlier.measurement));
   clearImportedCompletion(card);
   card.dataset.previousImportSnapshot = previousImportSnapshot(card);
@@ -2017,7 +2060,7 @@ function loadExerciseHistoryEntry(card, exercise, earlier) {
   $(".previous-line", card).textContent = `Loaded: ${formatDate(earlier.date)} · ${summarizeSetPreview(earlier.measurement, preparePreviousSets(earlier.sets, 1, earlier.measurement))}`;
   closeExerciseHistory(card, { focus: true });
   markWorkoutDirty();
-  showToast(`${exercise.name}: ${formatDate(earlier.date)} last set loaded into all ${todaySetCount} sets; today remains not done.`);
+  showToast(`${card.dataset.variantName || exercise.name} · Last set from ${formatDate(earlier.date)} loaded into ${todaySetCount} sets. Check each set when done.`);
   updateSessionProgress();
   return true;
 }
@@ -2067,6 +2110,7 @@ function createExerciseCard(exercise, index, savedExercise) {
       )
     : null;
   card.dataset.exerciseId = exercise.id;
+  if (exercise.recordingId) card.dataset.defaultVariantId = exercise.recordingId;
   card.dataset.defaultSets = pullupStep
     ? exercise.optional
       ? Math.min(2, pullupStep.sets)
@@ -2141,7 +2185,9 @@ function createExerciseCard(exercise, index, savedExercise) {
       select.value = previous;
       return;
     }
-    state.exerciseConfigs[exerciseConfigKey(exercise.id)] = select.value;
+    if (!card.dataset.variantId || card.dataset.variantId === exercise.id) {
+      state.exerciseConfigs[exerciseConfigKey(exercise.id)] = select.value;
+    }
     renderSetRows(card, select.value, sets);
     updatePreviousExerciseState(card, exercise);
     markWorkoutDirty();
@@ -2170,6 +2216,7 @@ function createExerciseCard(exercise, index, savedExercise) {
     const setList = $(".set-list", card);
     setList.append(createSetRow(select.value, setList.children.length, {}, Number(card.dataset.rest), {
       cardioMetrics: card.dataset.category === "Cardio",
+      labels: labelsForCard(card),
     }));
     renderNextSessionTarget(card);
     updateCopyFirstSetButton(card, select.value);
@@ -2229,12 +2276,18 @@ function renderLoadGuidance(card) {
   $("p", guide).textContent = copy;
 }
 
+function labelsForCard(card) {
+  if (activePlan.id !== BUILT_IN_PLAN.id) return {};
+  return recordingLabels(card.dataset.variantId || card.dataset.exerciseId);
+}
+
 function renderSetRows(card, measurement, sets, options = {}) {
   card.dataset.measurement = measurement;
   const setList = $(".set-list", card);
   setList.replaceChildren();
   const rowOptions = {
     cardioMetrics: card.dataset.category === "Cardio" || card.classList.contains("extra-activity-card"),
+    labels: labelsForCard(card),
     ...options,
   };
   sets.forEach((set, index) =>
@@ -2416,7 +2469,10 @@ function createSetRow(measurement, index, values, restSeconds, options = {}) {
   row.classList.toggle("is-done", Boolean(values.completed));
   row.append(done);
 
-  MEASUREMENT_TYPES[measurement].fields.forEach((field) => row.append(createSetField(field, index, values)));
+  MEASUREMENT_TYPES[measurement].fields.forEach((field) => {
+    const label = options.labels?.[field.key] || field.label;
+    row.append(createSetField({ ...field, label }, index, values));
+  });
 
   const optionalFields = optionalCardioFields(measurement);
   const hasSavedMetrics = optionalFields.some((field) => values[field.key] !== undefined && values[field.key] !== null && values[field.key] !== "");
@@ -2520,7 +2576,8 @@ function collectWorkoutRecord() {
   const exerciseChoices = {};
   $$(".exercise-card", els.exerciseList).forEach((card) => {
     const sets = collectSetRows(card);
-    if (card.dataset.variantId && card.dataset.variantId !== card.dataset.exerciseId) {
+    if (card.dataset.variantId && card.dataset.variantId !== card.dataset.exerciseId &&
+        card.dataset.variantId !== card.dataset.defaultVariantId) {
       exerciseChoices[card.dataset.exerciseId] = card.dataset.variantId;
     }
     if (sets.some(hasEnteredSetValues)) {
@@ -2529,6 +2586,7 @@ function collectWorkoutRecord() {
         measurement: $(".measurement-select", card).value,
         sets,
       };
+      if (card.dataset.equipment) exerciseLog.equipment = card.dataset.equipment;
       if (card.dataset.variantId && card.dataset.variantId !== card.dataset.exerciseId) {
         exerciseLog.variantId = card.dataset.variantId;
         exerciseLog.variantName = card.dataset.variantName;
@@ -2800,15 +2858,10 @@ function renderWeek() {
     const date = toIsoDate(addDays(base, index));
     const log = state.workoutLogs[workoutLogKey(date)];
     const kind = workoutRecordKind(log);
-    const completedSets = log
-      ? [
-          ...Object.values(log.exercises || {}).flatMap((exercise) => exercise.sets || []),
-          ...(log.extraActivities || []).flatMap((activity) => activity.sets || []),
-        ].filter((set) => set.completed).length
-      : 0;
+    const completedSets = completedSetCount(log);
     let status = dayKey === "sunday" ? "REST" : "OPEN";
     if (kind === "note") status = "Day note";
-    if (kind === "workout") status = completedSets ? `${completedSets} set${completedSets === 1 ? "" : "s"} logged` : "Activity logged";
+    if (kind === "workout") status = completedSets ? `${completedSets} set${completedSets === 1 ? "" : "s"} logged` : "Saved · 0 sets done";
     const card = document.createElement("button");
     card.type = "button";
     card.className = "week-card";

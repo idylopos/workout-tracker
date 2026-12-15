@@ -74,6 +74,19 @@ final class BackupTests: XCTestCase {
         let repeated = try BackupImporter.stage(input, existing: stage.records, legacyTimeZoneID: "Asia/Singapore")
         XCTAssertEqual(repeated.preview.duplicates.count, stage.records.count)
     }
+    func testLegacyNordicMeasurementRepairOnlyAffectsOldBuiltInDefaults() throws {
+        for revision in [2, 3] {
+            var root = try JSONDecoder().decode(BackupJSONValue.self, from: Data(legacyFixture.utf8)).object!
+            root["settings"] = .object(["builtInPlanRevision": .number(Double(revision))])
+            root["exerciseConfigs"] = .object(["assisted-nordic": .string("weight_reps"),
+                                                "custom::assisted-nordic": .string("weight_reps")])
+            let stage = try BackupImporter.stage(BackupJSONValue.object(root).canonicalData(), legacyTimeZoneID: "UTC")
+            let saved = try XCTUnwrap(stage.records.first { $0.id == "legacy-web-settings" }?.payload)
+            XCTAssertEqual(saved["settings"]?["builtInPlanRevision"]?.number, 3)
+            XCTAssertEqual(saved["exerciseConfigs"]?["assisted-nordic"]?.string, revision == 2 ? nil : "weight_reps")
+            XCTAssertEqual(saved["exerciseConfigs"]?["custom::assisted-nordic"]?.string, "weight_reps")
+        }
+    }
     func testLegacyPartialBodyAndWeeklyNightlySleepRemainSeparate() throws {
         let stage = try BackupImporter.stage(Data(legacyFixture.utf8), legacyTimeZoneID: "UTC")
         let body = try XCTUnwrap(stage.records.first { $0.category == .body })

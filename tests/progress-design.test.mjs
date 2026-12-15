@@ -9,11 +9,11 @@ const exercises = [
 ];
 const logs = {
   older: { date: "2026-09-09", exercises: {
-    row: { measurement: "weight_reps", sets: [{ weight: 30, reps: 8 }] },
+    row: { measurement: "weight_reps", sets: [{ completed: true, weight: 30, reps: 8 }] },
     nordic: { measurement: "reps", sets: [{ reps: "", rir: 3, completed: false }] },
   } },
   newer: { date: "2026-09-16", exercises: {
-    press: { measurement: "weight_reps", sets: [{ weight: 20, reps: 10 }] },
+    press: { measurement: "weight_reps", sets: [{ completed: true, weight: 20, reps: 10 }] },
   } },
 };
 
@@ -36,9 +36,9 @@ test("Progress keeps explicit choices, handles empty history and rejects a missi
 
 test("Progress recognizes completed mobility and bodyweight reps without inventing load", () => {
   const recorded = { day: { date: "2026-09-16", exercises: {
-    nordic: { measurement: "reps", sets: [{ reps: 5 }] },
+    nordic: { measurement: "reps", sets: [{ completed: true, reps: 5 }] },
     row: { measurement: "completion", sets: [{ completed: true }] },
-    press: { measurement: "weight_reps", sets: [{ weight: 30, reps: "" }] },
+    press: { measurement: "weight_reps", sets: [{ completed: true, weight: 30, reps: "" }] },
   } } };
   assert.deepEqual(progressExerciseOptions(exercises, recorded).logged.map((exercise) => exercise.id), ["nordic", "row"]);
 });
@@ -47,7 +47,7 @@ test("a leg curl logged instead of a deadlift has its own exercise history", () 
   const deadlift = { id: "trap-bar-deadlift", name: "Trap-bar deadlift" };
   const workout = { date: "2026-11-05", exercises: { [deadlift.id]: {
     variantId: "seated-leg-curl", variantName: "Seated leg curl",
-    measurement: "weight_reps", sets: [{ weight: 15, reps: 10 }],
+    measurement: "weight_reps", sets: [{ completed: true, weight: 15, reps: 10 }],
   } } };
   const logs = { thursday: workout };
   const options = progressExerciseOptions([deadlift], logs);

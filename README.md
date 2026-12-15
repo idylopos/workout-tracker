@@ -43,6 +43,8 @@ Select **Save this setup as a reusable activity** to add the configuration to th
 and completed extra-cardio records are stored in the browser and included in JSON backups. The Week
 view shows the selected week’s combined planned and extra cardio. Progress starts with a four-week training and
 recovery snapshot, then shows exercise detail and an eight-week cardio duration trend.
+Only checked sets count toward workout days, exercise trends, cardio totals and recovery prompts.
+Unchecked values stay available for editing and reuse.
 
 ## During a workout
 
@@ -91,11 +93,29 @@ or measurement resets the button to **Use last**.
 Every built-in exercise includes a collapsible **Quick form guide** covering setup, execution, the main thing to watch,
 and a substitute when appropriate. Folder-based plans can provide the same guidance in `plan.json`.
 Load-based exercises also show **How to record load**, with equipment-specific conventions for built-in exercises.
-Old loads are never converted; compare sessions using the same equipment and load convention.
+Old loads stay as entered. Compare sessions using the same equipment and load convention.
+
+For paired dumbbells, enter the weight of one dumbbell. Progress shows combined work for the pair and
+the work as entered. Two 12.5 kg dumbbells for 10 reps give 250 kg × reps of combined work and 125 kg × reps
+per dumbbell. Best set, estimated max and future targets use the entered weight. For Bulgarian split squats,
+choose **Alternatives → Bulgarian split squat · Two dumbbells** to use this convention. Leg exercises use
+the recorded reps per leg. Unspecified equipment and custom plans keep the entered load for work calculations.
+
+For hip abduction, standing and seated calf raises, tibialis raises and controlled step-downs, select **Equipment**
+before entering sets. Bodyweight uses reps only. Weighted options show the relevant load and reps. A seated calf
+machine with a shared lever uses all added plates, while separate levers use plates per side. Each setup keeps
+its own history, including the default. Earlier entries with unspecified equipment remain separate and editable.
+For one-arm cable work and hammer curls, enter reps per arm and check the set once both sides are done.
+
 Exercises with a substitute advertise **alternative available** in the guide header. Assisted Nordic hamstrings also
 show an **Alternatives** button for logging machine curls, slider/stability-ball curls, or bridge walkouts without
 replacing the planned exercise or rewriting earlier logs. Friday uses Bird Dog by default. When hands-and-knees support bothers
 your shoulders, choose supine heel slides in **Alternatives**. Supine abdominal bracing is also available.
+
+On first open, unlock or backup restore, the tracker resets the old built-in Nordic **weight + reps**
+preference to **reps**. Older versions could inherit this preference from machine curls and did not record
+its source. Saved workouts and drafts keep their measurements. If you chose that preference yourself, select
+it again once. **Use last** fills the current workout without changing future defaults.
 
 Pull-up sessions include a six-step performance roadmap with separate same-day technique and following-morning
 recovery checks. The Week view groups the 18 long-run stages into four phases, retains each workout’s assigned stage,

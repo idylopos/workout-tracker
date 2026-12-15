@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "source": "lib.js built-in revision 6",
+  "source": "lib.js built-in revision 7",
   "week": {
     "monday": {
       "label": "Monday",
@@ -61,30 +61,33 @@
         },
         {
           "id": "hip-abduction",
-          "name": "Machine or cable hip abduction",
-          "prescription": "2 × 12–20",
+          "name": "Hip abduction · Machine stack",
+          "prescription": "2 × 12–20 · Log the displayed kg once. Both legs together count as one rep.",
           "sets": 2,
           "rest": 75,
           "measurement": "weight_reps",
-          "category": "Strength"
+          "category": "Strength",
+          "equipment": "Machine stack"
         },
         {
           "id": "standing-calf-raise",
-          "name": "Standing calf raise",
-          "prescription": "2 × 8–15",
+          "name": "Standing calf raise · Bodyweight",
+          "prescription": "2 × 8–15 · Log reps only. Raise both heels together for one rep.",
           "sets": 2,
           "rest": 75,
-          "measurement": "weight_reps",
-          "category": "Strength"
+          "measurement": "reps",
+          "category": "Strength",
+          "equipment": "Bodyweight"
         },
         {
           "id": "tibialis-raise",
-          "name": "Tibialis raise",
-          "prescription": "2 × 12–20",
+          "name": "Tibialis raise · Bodyweight",
+          "prescription": "2 × 12–20 · Log reps only. Lift both forefeet together for one rep.",
           "sets": 2,
           "rest": 60,
-          "measurement": "weight_reps",
-          "category": "Strength"
+          "measurement": "reps",
+          "category": "Strength",
+          "equipment": "Bodyweight"
         },
         {
           "id": "copenhagen-plank",
@@ -155,7 +158,7 @@
         {
           "id": "cable-lateral-raise",
           "name": "Cable lateral raise",
-          "prescription": "3 × 12–20 · stop before shrugging",
+          "prescription": "3 × 12–20 / side · stop before shrugging",
           "sets": 3,
           "rest": 75,
           "measurement": "weight_reps",
@@ -173,7 +176,7 @@
         {
           "id": "cable-external-rotation",
           "name": "Cable external rotation",
-          "prescription": "2 × 12–20",
+          "prescription": "2 × 12–20 / side",
           "sets": 2,
           "rest": 60,
           "measurement": "weight_reps",
@@ -256,7 +259,7 @@
         {
           "id": "hammer-curl",
           "name": "Neutral-grip hammer curl",
-          "prescription": "2 × 8–15",
+          "prescription": "2 × 8–15 / side · alternating or together, count reps per arm",
           "sets": 2,
           "rest": 75,
           "measurement": "weight_reps",
@@ -385,39 +388,43 @@
         },
         {
           "id": "controlled-step-down",
-          "name": "Controlled step-down",
-          "prescription": "2 × 6–10 / leg · 3-sec lowering",
+          "name": "Controlled step-down · Bodyweight",
+          "prescription": "2 × 6–10 / leg · 3-sec lowering · Log reps per leg only. Finish both legs for one set.",
           "sets": 2,
           "rest": 90,
-          "measurement": "weight_reps",
-          "category": "Strength"
+          "measurement": "reps",
+          "category": "Strength",
+          "equipment": "Bodyweight"
         },
         {
           "id": "hip-abduction",
-          "name": "Machine or cable hip abduction",
-          "prescription": "2 × 12–20",
+          "name": "Hip abduction · Machine stack",
+          "prescription": "2 × 12–20 · Log the displayed kg once. Both legs together count as one rep.",
           "sets": 2,
           "rest": 75,
           "measurement": "weight_reps",
-          "category": "Strength"
+          "category": "Strength",
+          "equipment": "Machine stack"
         },
         {
           "id": "seated-calf-raise",
-          "name": "Seated calf raise",
-          "prescription": "2 × 10–15",
+          "name": "Seated calf raise · Machine stack",
+          "prescription": "2 × 10–15 · Log the displayed kg once.",
           "sets": 2,
           "rest": 75,
           "measurement": "weight_reps",
-          "category": "Strength"
+          "category": "Strength",
+          "equipment": "Machine stack"
         },
         {
           "id": "tibialis-raise",
-          "name": "Tibialis raise",
-          "prescription": "2 × 12–20",
+          "name": "Tibialis raise · Bodyweight",
+          "prescription": "2 × 12–20 · Log reps only. Lift both forefeet together for one rep.",
           "sets": 2,
           "rest": 60,
-          "measurement": "weight_reps",
-          "category": "Strength"
+          "measurement": "reps",
+          "category": "Strength",
+          "equipment": "Bodyweight"
         },
         {
           "id": "pelvic-floor",
@@ -477,7 +484,7 @@
         {
           "id": "cable-scaption",
           "name": "One-arm cable scaption raise (side delt)",
-          "prescription": "3 × 12–20 · raise only through a fully comfortable range; otherwise use the guide’s substitute",
+          "prescription": "3 × 12–20 / side · use a comfortable range or the guide’s substitute",
           "sets": 3,
           "rest": 75,
           "measurement": "weight_reps",
@@ -486,7 +493,7 @@
         {
           "id": "cross-body-triceps",
           "name": "Cross-body cable triceps extension",
-          "prescription": "2 × 10–15",
+          "prescription": "2 × 10–15 / side",
           "sets": 2,
           "rest": 75,
           "measurement": "weight_reps",
@@ -495,7 +502,7 @@
         {
           "id": "cable-external-rotation",
           "name": "Cable external rotation",
-          "prescription": "2 × 12–20",
+          "prescription": "2 × 12–20 / side",
           "sets": 2,
           "rest": 60,
           "measurement": "weight_reps",
@@ -672,7 +679,7 @@
       "setup": "Place the rear foot on a low bench and keep enough distance for the front heel to stay down.",
       "action": "Lower mostly through the front leg, then push through the whole front foot to rise.",
       "watch": "Use support for balance. Keep the front knee tracking with the toes and use a comfortable depth.",
-      "option": ""
+      "option": "Use the two-dumbbell alternative to record kg per dumbbell and reps per leg."
     },
     "assisted-nordic": {
       "setup": "Kneel on padding with the ankles firmly anchored; use a band or hands for assistance.",
@@ -681,13 +688,13 @@
       "option": "No ankle anchor or band: use bridge hamstring walkouts for 2 × 6–10. If available, use slider or stability-ball leg curls for 2 × 8–12, or a seated/lying leg-curl machine for 2 × 8–12. Move slowly; these preserve knee-flexion hamstring work but are not identical to Nordic eccentric exposure."
     },
     "hip-abduction": {
-      "setup": "Set the machine or cable so the pelvis stays level and the working leg begins under control.",
-      "action": "Move the thigh outward without leaning, pause briefly, and return slowly.",
+      "setup": "On the machine, place both thighs against the pads. For a cable, attach the ankle cuff and use a support.",
+      "action": "Move outward without leaning, pause briefly, and return slowly. On a cable, finish both sides before checking the set.",
       "watch": "Use a range that comes from the hip rather than twisting the pelvis or turning the toes far outward.",
       "option": ""
     },
     "standing-calf-raise": {
-      "setup": "Stand tall with the ball of the foot secure and use light hand support.",
+      "setup": "Stand tall with the balls of both feet secure. Use light hand support when available.",
       "action": "Rise onto the toes, pause at the top, then lower under control through a comfortable stretch.",
       "watch": "Keep the ankle tracking straight; do not bounce or roll onto the outer edge of the foot.",
       "option": ""
@@ -783,8 +790,8 @@
       "option": ""
     },
     "hammer-curl": {
-      "setup": "Stand tall with palms facing each other and elbows near the ribs.",
-      "action": "Curl without moving the upper arms, then lower under control.",
+      "setup": "Stand tall with palms facing each other and elbows near the ribs. Record kg per dumbbell.",
+      "action": "Curl without moving the upper arms, then lower under control. Ten curls on each arm count as 10 reps, even when alternating.",
       "watch": "Avoid swinging, leaning back, or letting the shoulders roll forward.",
       "option": ""
     },
@@ -985,6 +992,12 @@
       "action": "Lower slowly in a comfortable arc, then bring the bar back over your chest without changing the elbow bend.",
       "watch": "Keep your ribs down. Stop before shoulder pain or painful clicking. Log total kg including the EZ bar and any plates.",
       "option": "No EZ bar? Use the Dumbbell Pullover alternative and record the weight of the single dumbbell."
+    },
+    "tibialis-raise-plates": {
+      "setup": "For a shared plate-loaded tib bar, sit with the feet supported by the bar and room to move the ankles.",
+      "action": "Lift both forefeet toward the shins together and lower slowly. Count one lift and return as one rep.",
+      "watch": "Use the same bar when comparing the plates added across sessions.",
+      "option": ""
     }
   },
   "alternatives": {
@@ -1054,6 +1067,105 @@
         "id": "db-pullover",
         "name": "Dumbbell Pullover",
         "prescription": "2 × 10–15",
+        "sets": 2,
+        "measurement": "weight_reps"
+      }
+    ],
+    "hip-abduction": [
+      {
+        "id": "hip-abduction-cable",
+        "name": "Hip abduction · Single cable",
+        "prescription": "2 × 12–20 / leg · Log the working stack in kg and reps per leg. Finish both legs for one set.",
+        "sets": 2,
+        "measurement": "weight_reps",
+        "equipment": "Single cable"
+      }
+    ],
+    "standing-calf-raise": [
+      {
+        "id": "standing-calf-raise-one-db",
+        "name": "Standing calf raise · One dumbbell",
+        "prescription": "2 × 8–15 · Log the single dumbbell in kg. Count both heels together as one rep.",
+        "sets": 2,
+        "measurement": "weight_reps",
+        "equipment": "One dumbbell"
+      },
+      {
+        "id": "standing-calf-raise-two-db",
+        "name": "Standing calf raise · Two dumbbells",
+        "prescription": "2 × 8–15 · Log kg per dumbbell. Count both heels together as one rep.",
+        "sets": 2,
+        "measurement": "weight_reps",
+        "equipment": "Two dumbbells"
+      },
+      {
+        "id": "standing-calf-raise-machine",
+        "name": "Standing calf raise · Machine stack",
+        "prescription": "2 × 8–15 · Log the displayed kg once. Count both heels together as one rep.",
+        "sets": 2,
+        "measurement": "weight_reps",
+        "equipment": "Machine stack"
+      }
+    ],
+    "seated-calf-raise": [
+      {
+        "id": "seated-calf-raise-shared",
+        "name": "Seated calf raise · Shared lever",
+        "prescription": "2 × 10–15 · Add all plates on the shared lever. Two 10 kg plates = 20 kg. Exclude the machine.",
+        "sets": 2,
+        "measurement": "weight_reps",
+        "equipment": "Shared lever"
+      },
+      {
+        "id": "seated-calf-raise-independent",
+        "name": "Seated calf raise · Separate levers",
+        "prescription": "2 × 10–15 / leg · Log plates per side. 10 kg on each lever = 10 kg. Exclude the machine.",
+        "sets": 2,
+        "measurement": "weight_reps",
+        "equipment": "Separate levers"
+      }
+    ],
+    "tibialis-raise": [
+      {
+        "id": "tibialis-raise-plates",
+        "name": "Tibialis raise · Plate-loaded",
+        "prescription": "2 × 12–20 · Log the sum of plates added to the shared tib bar. Exclude the bar.",
+        "sets": 2,
+        "measurement": "weight_reps",
+        "equipment": "Plate-loaded"
+      }
+    ],
+    "controlled-step-down": [
+      {
+        "id": "controlled-step-down-one-db",
+        "name": "Controlled step-down · One dumbbell",
+        "prescription": "2 × 6–10 / leg · 3-sec lowering · Log the single dumbbell in kg and reps per leg.",
+        "sets": 2,
+        "measurement": "weight_reps",
+        "equipment": "One dumbbell"
+      },
+      {
+        "id": "controlled-step-down-two-db",
+        "name": "Controlled step-down · Two dumbbells",
+        "prescription": "2 × 6–10 / leg · 3-sec lowering · Log kg per dumbbell and reps per leg.",
+        "sets": 2,
+        "measurement": "weight_reps",
+        "equipment": "Two dumbbells"
+      },
+      {
+        "id": "controlled-step-down-vest",
+        "name": "Controlled step-down · Weighted vest",
+        "prescription": "2 × 6–10 / leg · 3-sec lowering · Log the vest's added kg only and reps per leg. Exclude body weight.",
+        "sets": 2,
+        "measurement": "weight_reps",
+        "equipment": "Weighted vest"
+      }
+    ],
+    "bulgarian-split-squat": [
+      {
+        "id": "bulgarian-split-squat-two-db",
+        "name": "Bulgarian split squat · Two dumbbells",
+        "prescription": "2 × 8–10 / leg · log kg per dumbbell",
         "sets": 2,
         "measurement": "weight_reps"
       }

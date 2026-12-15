@@ -2,7 +2,7 @@ import Foundation
 
 /// The existing web program, offered for explicit review rather than assigned to a new profile.
 public enum BuiltInPlans {
-    public static let sourceRevision = 6
+    public static let sourceRevision = 7
 
     public static func plan(block: Int = 1, pullUpStep: Int = 1, longRunStage: Int = 1) throws -> WeeklyPlan {
         guard (1...2).contains(block), (1...6).contains(pullUpStep), (1...18).contains(longRunStage) else {
@@ -165,14 +165,16 @@ public enum BuiltInPlans {
         if let variants = source.alternatives[e.id] {
             alternatives = try variants.map { variant in
                 guard let kind = MeasurementKind(rawValue: variant.measurement), let reps = repRange(variant.prescription) else { throw BuiltInPlanError.invalidSource }
+                let guide = source.guidance[variant.id] ?? (variant.equipment == nil ? nil : source.guidance[e.id])
                 return PlanAlternative(id: variant.id, exerciseId: variant.id, name: variant.name, measurement: kind,
+                                       equipment: variant.equipment.map { [$0] } ?? [],
                                        target: .init(sets: variant.sets, restSeconds: e.rest, reps: reps),
-                                       instructions: guidance(prescription: variant.prescription, guide: source.guidance[variant.id]))
+                                       instructions: guidance(prescription: variant.prescription, guide: guide))
             }
         }
         let instructions = [currentGuidance, guidance(prescription: e.prescription, guide: source.guidance[e.id])].compactMap { $0 }.joined(separator: "\n\n")
         return PlanExercise(instanceId: e.id, exerciseId: e.id, name: e.name, measurement: measurement,
-                            target: target, optional: optional, instructions: instructions,
+                            equipment: e.equipment.map { [$0] } ?? [], target: target, optional: optional, instructions: instructions,
                             progressionPolicy: policy, alternatives: alternatives, intervals: intervals)
     }
 
@@ -245,10 +247,18 @@ public enum BuiltInPlans {
         let rest: Int
         let measurement: String
         let category: String
+        let equipment: String?
         let optional: Bool?
     }
     private struct SourceGuide: Decodable { let setup: String; let action: String; let watch: String; let option: String }
-    private struct SourceAlternative: Decodable { let id: String; let name: String; let prescription: String; let sets: Int; let measurement: String }
+    private struct SourceAlternative: Decodable {
+        let id: String
+        let name: String
+        let prescription: String
+        let sets: Int
+        let measurement: String
+        let equipment: String?
+    }
     private struct SourcePullStep: Decodable { let prescription: String; let target: String; let next: String }
 }
 

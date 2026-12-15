@@ -116,8 +116,18 @@ effort from 0 (rest) to 10 (maximal effort).
 
 ### Record comparable measurements
 
-- **Dumbbells:** record kg per dumbbell for presses, curls, and dumbbell rows. With two dumbbells in split squats,
-  use kg per dumbbell; with other equipment, note what the number includes.
+- **Completion:** check each set when finished. Only checked sets contribute to exercise, cardio and workout
+  totals. Unchecked values stay available for editing.
+- **Equipment:** choose the setup you used before entering a set. Each choice replaces the planned exercise
+  for that workout and has its own history. For bodyweight sets, enter reps only and leave body weight out.
+- **One side at a time:** finish both sides before checking one set. Record reps per arm or leg.
+  For alternating hammer curls, 10 left and 10 right is 10 reps. Note any difference between sides.
+- **Seated calf raises:** for one shared lever, add the plates on both sides. For two independent levers,
+  use the plates on one side. Two 10 kg plates give 20 kg shared or 10 kg per side. Exclude the machine.
+- **Dumbbells:** record kg per dumbbell for presses, curls and dumbbell rows. Choose the two-dumbbell
+  alternative for split squats with a pair. Progress combines both dumbbells for work only. Two 12.5 kg
+  dumbbells for 10 reps give 250 kg × reps. Best set and estimated max use 12.5 kg. For step-downs and
+  split squats, work is shown per leg.
 - **Other loads:** use the working cable or machine stack reading, the plate load for landmine presses, and total
   barbell/trap-bar load including the bar when its weight is known. If the bar weight is unknown, record plates only
   and note that convention. Keep the same equipment and convention when comparing sessions.
@@ -236,6 +246,7 @@ Start with tempo. If you run easy on a tired Thursday, keep the same quality ses
    - **Setup:** Place the rear foot on a low bench and keep enough distance for the front heel to stay down.
    - **Do:** Lower mostly through the front leg, then push through the whole front foot to rise.
    - **Watch:** Use support for balance. Keep the front knee tracking with the toes and use a comfortable depth.
+   - **Alternative:** Use the two-dumbbell alternative to record kg per dumbbell and reps per leg.
 
 4. **Assisted Nordic hamstring** — 1–2 × 3–5 · rest 2 min
    - Log as: Reps only.
@@ -244,20 +255,25 @@ Start with tempo. If you run easy on a tired Thursday, keep the same quality ses
    - **Watch:** Start with a short range. Stop for hamstring cramping, sharp pain, or loss of hip position.
    - **Alternative:** No ankle anchor or band: use bridge hamstring walkouts for 2 × 6–10. If available, use slider or stability-ball leg curls for 2 × 8–12, or a seated/lying leg-curl machine for 2 × 8–12. Move slowly; these preserve knee-flexion hamstring work but are not identical to Nordic eccentric exposure.
 
-5. **Machine or cable hip abduction** — 2 × 12–20 · rest 1 min 15 sec
+5. **Hip abduction · Machine stack** — 2 × 12–20 · Log the displayed kg once. Both legs together count as one rep. · rest 1 min 15 sec
    - Log as: Weight × reps.
-   - **Setup:** Set the machine or cable so the pelvis stays level and the working leg begins under control.
-   - **Do:** Move the thigh outward without leaning, pause briefly, and return slowly.
+   - **Single cable** (Weight × reps) — 2 × 12–20 / leg · Log the working stack in kg and reps per leg. Finish both legs for one set.
+   - **Setup:** On the machine, place both thighs against the pads. For a cable, attach the ankle cuff and use a support.
+   - **Do:** Move outward without leaning, pause briefly, and return slowly. On a cable, finish both sides before checking the set.
    - **Watch:** Use a range that comes from the hip rather than twisting the pelvis or turning the toes far outward.
 
-6. **Standing calf raise** — 2 × 8–15 · rest 1 min 15 sec
-   - Log as: Weight × reps.
-   - **Setup:** Stand tall with the ball of the foot secure and use light hand support.
+6. **Standing calf raise · Bodyweight** — 2 × 8–15 · Log reps only. Raise both heels together for one rep. · rest 1 min 15 sec
+   - Log as: Reps only.
+   - **One dumbbell** (Weight × reps) — 2 × 8–15 · Log the single dumbbell in kg. Count both heels together as one rep.
+   - **Two dumbbells** (Weight × reps) — 2 × 8–15 · Log kg per dumbbell. Count both heels together as one rep.
+   - **Machine stack** (Weight × reps) — 2 × 8–15 · Log the displayed kg once. Count both heels together as one rep.
+   - **Setup:** Stand tall with the balls of both feet secure. Use light hand support when available.
    - **Do:** Rise onto the toes, pause at the top, then lower under control through a comfortable stretch.
    - **Watch:** Keep the ankle tracking straight; do not bounce or roll onto the outer edge of the foot.
 
-7. **Tibialis raise** — 2 × 12–20 · rest 1 min
-   - Log as: Weight × reps.
+7. **Tibialis raise · Bodyweight** — 2 × 12–20 · Log reps only. Lift both forefeet together for one rep. · rest 1 min
+   - Log as: Reps only.
+   - **Plate-loaded** (Weight × reps) — 2 × 12–20 · Log the sum of plates added to the shared tib bar. Exclude the bar.
    - **Setup:** Lean against a wall with heels on the floor and feet slightly forward.
    - **Do:** Lift the forefeet and toes toward the shins, pause, then lower slowly.
    - **Watch:** Keep the heels planted and shorten the stance if the front of the shin cramps.
@@ -307,7 +323,7 @@ Start with tempo. If you run easy on a tired Thursday, keep the same quality ses
    - **Watch:** Keep the shoulders down and ribs stacked. Do not chase a deep stretch, let the elbows drift far behind the body, or continue through front-of-shoulder discomfort.
    - **Alternative:** Use a neutral-grip machine chest press for 2 × 10–15 if the fly path is not completely comfortable.
 
-4. **Cable lateral raise** — 3 × 12–20 · stop before shrugging · rest 1 min 15 sec
+4. **Cable lateral raise** — 3 × 12–20 / side · stop before shrugging · rest 1 min 15 sec
    - Log as: Weight × reps.
    - **Setup:** Stand tall with the cable low and the arm slightly in front of the body.
    - **Do:** Lead with the elbow and raise only through a comfortable range, then lower for about two seconds.
@@ -319,7 +335,7 @@ Start with tempo. If you run easy on a tired Thursday, keep the same quality ses
    - **Do:** Extend the elbows, separate the rope slightly at the bottom, and return without moving the upper arms.
    - **Watch:** Avoid leaning your body onto the cable or letting the shoulders roll forward.
 
-6. **Cable external rotation** — 2 × 12–20 · rest 1 min
+6. **Cable external rotation** — 2 × 12–20 / side · rest 1 min
    - Log as: Weight × reps.
    - **Setup:** Set a light cable at elbow height and keep the elbow gently against the side, bent 90°.
    - **Do:** Rotate the forearm outward while the upper arm stays still, then return slowly.
@@ -375,10 +391,10 @@ Start with tempo. If you run easy on a tired Thursday, keep the same quality ses
    - **Do:** Pull toward the nose or forehead with elbows comfortably out, then return slowly.
    - **Watch:** Keep the ribs down and shoulders away from the ears; use a painless path.
 
-4. **Neutral-grip hammer curl** — 2 × 8–15 · rest 1 min 15 sec
+4. **Neutral-grip hammer curl** — 2 × 8–15 / side · alternating or together, count reps per arm · rest 1 min 15 sec
    - Log as: Weight × reps.
-   - **Setup:** Stand tall with palms facing each other and elbows near the ribs.
-   - **Do:** Curl without moving the upper arms, then lower under control.
+   - **Setup:** Stand tall with palms facing each other and elbows near the ribs. Record kg per dumbbell.
+   - **Do:** Curl without moving the upper arms, then lower under control. Ten curls on each arm count as 10 reps, even when alternating.
    - **Watch:** Avoid swinging, leaning back, or letting the shoulders roll forward.
 
 5. **Pallof press** — 2 × 8–10 / side · 2-sec hold at full extension · rest 1 min
@@ -466,26 +482,33 @@ Start with tempo. If you run easy on a tired Thursday, keep the same quality ses
    - **Do:** Drive through the whole foot, finish by squeezing the glutes, and lower under control.
    - **Watch:** Do not overarch the lower back or throw the head backward.
 
-5. **Controlled step-down** — 2 × 6–10 / leg · 3-sec lowering · rest 1 min 30 sec
-   - Log as: Weight × reps.
+5. **Controlled step-down · Bodyweight** — 2 × 6–10 / leg · 3-sec lowering · Log reps per leg only. Finish both legs for one set. · rest 1 min 30 sec
+   - Log as: Reps only.
+   - **One dumbbell** (Weight × reps) — 2 × 6–10 / leg · 3-sec lowering · Log the single dumbbell in kg and reps per leg.
+   - **Two dumbbells** (Weight × reps) — 2 × 6–10 / leg · 3-sec lowering · Log kg per dumbbell and reps per leg.
+   - **Weighted vest** (Weight × reps) — 2 × 6–10 / leg · 3-sec lowering · Log the vest's added kg only and reps per leg. Exclude body weight.
    - **Setup:** Stand on a low step with the working foot fully supported and use a rail if needed.
    - **Do:** Lower the free heel toward the floor for about three seconds, lightly touch, then rise.
    - **Watch:** Keep the pelvis level and knee tracking over the foot. Reduce step height if symptoms increase.
 
-6. **Machine or cable hip abduction** — 2 × 12–20 · rest 1 min 15 sec
+6. **Hip abduction · Machine stack** — 2 × 12–20 · Log the displayed kg once. Both legs together count as one rep. · rest 1 min 15 sec
    - Log as: Weight × reps.
-   - **Setup:** Set the machine or cable so the pelvis stays level and the working leg begins under control.
-   - **Do:** Move the thigh outward without leaning, pause briefly, and return slowly.
+   - **Single cable** (Weight × reps) — 2 × 12–20 / leg · Log the working stack in kg and reps per leg. Finish both legs for one set.
+   - **Setup:** On the machine, place both thighs against the pads. For a cable, attach the ankle cuff and use a support.
+   - **Do:** Move outward without leaning, pause briefly, and return slowly. On a cable, finish both sides before checking the set.
    - **Watch:** Use a range that comes from the hip rather than twisting the pelvis or turning the toes far outward.
 
-7. **Seated calf raise** — 2 × 10–15 · rest 1 min 15 sec
+7. **Seated calf raise · Machine stack** — 2 × 10–15 · Log the displayed kg once. · rest 1 min 15 sec
    - Log as: Weight × reps.
+   - **Shared lever** (Weight × reps) — 2 × 10–15 · Add all plates on the shared lever. Two 10 kg plates = 20 kg. Exclude the machine.
+   - **Separate levers** (Weight × reps) — 2 × 10–15 / leg · Log plates per side. 10 kg on each lever = 10 kg. Exclude the machine.
    - **Setup:** Sit with knees bent about 90° and the balls of the feet secure on the platform.
    - **Do:** Lift the heels, pause, and lower slowly through a comfortable range.
    - **Watch:** Avoid bouncing or letting the feet roll inward or outward.
 
-8. **Tibialis raise** — 2 × 12–20 · rest 1 min
-   - Log as: Weight × reps.
+8. **Tibialis raise · Bodyweight** — 2 × 12–20 · Log reps only. Lift both forefeet together for one rep. · rest 1 min
+   - Log as: Reps only.
+   - **Plate-loaded** (Weight × reps) — 2 × 12–20 · Log the sum of plates added to the shared tib bar. Exclude the bar.
    - **Setup:** Lean against a wall with heels on the floor and feet slightly forward.
    - **Do:** Lift the forefeet and toes toward the shins, pause, then lower slowly.
    - **Watch:** Keep the heels planted and shorten the stance if the front of the shin cramps.
@@ -529,20 +552,20 @@ Start with tempo. If you run easy on a tired Thursday, keep the same quality ses
    - **Watch:** Keep the shoulders down and ribs stacked. Do not chase a deep stretch, let the elbows drift far behind the body, or continue through front-of-shoulder discomfort.
    - **Alternative:** Use a neutral-grip machine chest press for 2 × 10–15 if the fly path is not completely comfortable.
 
-4. **One-arm cable scaption raise (side delt)** — 3 × 12–20 · raise only through a fully comfortable range; otherwise use the guide’s substitute · rest 1 min 15 sec
+4. **One-arm cable scaption raise (side delt)** — 3 × 12–20 / side · use a comfortable range or the guide’s substitute · rest 1 min 15 sec
    - Log as: Weight × reps.
    - **Setup:** This is simply a one-arm cable scaption raise: set a cable pulley at its lowest position with a very light load. Stand sideways with the working arm farther from the machine and hold the handle with a slight elbow bend.
    - **Do:** Set the arm 20–30° forward of directly sideways—like a wide V when viewed from above—with the thumb up or slightly forward. Raise slowly to the highest completely comfortable point (shoulder height is a ceiling, not a requirement), then lower for about two seconds. This trains the side deltoid to help build shoulder width.
    - **Watch:** First reduce the load or range and stop before discomfort. If the shoulder still feels uncomfortable, do not force the exercise.
    - **Alternative:** Use a supported machine lateral raise for 2–3 × 12–20 in a comfortable path. If that also feels uncomfortable, omit Friday’s raise and keep the landmine presses.
 
-5. **Cross-body cable triceps extension** — 2 × 10–15 · rest 1 min 15 sec
+5. **Cross-body cable triceps extension** — 2 × 10–15 / side · rest 1 min 15 sec
    - Log as: Weight × reps.
    - **Setup:** Set the cable above shoulder height and hold it with the opposite hand across the body.
    - **Do:** Keep the upper arm quiet while straightening the elbow down and across, then return slowly.
    - **Watch:** Use a shoulder position that feels natural; do not pull the shoulder forward.
 
-6. **Cable external rotation** — 2 × 12–20 · rest 1 min
+6. **Cable external rotation** — 2 × 12–20 / side · rest 1 min
    - Log as: Weight × reps.
    - **Setup:** Set a light cable at elbow height and keep the elbow gently against the side, bent 90°.
    - **Do:** Rotate the forearm outward while the upper arm stays still, then return slowly.

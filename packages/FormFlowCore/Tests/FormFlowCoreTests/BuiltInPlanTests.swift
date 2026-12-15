@@ -111,6 +111,34 @@ final class BuiltInPlanTests: XCTestCase {
         XCTAssertEqual(exercise(blockTwo, day: .tuesday, id: "easy-run").target.duration, .init(min: 30, max: 40, unit: .min))
         XCTAssertTrue(exercise(blockTwo, day: .tuesday, id: "easy-run").instructions!.contains("4 × 20-sec relaxed strides"))
     }
+    func testEquipmentChoicesKeepTheirMeasurementsAndInstructions() throws {
+        let plan = try BuiltInPlans.plan()
+        for (day, id) in [(Weekday.monday, "standing-calf-raise"), (.monday, "tibialis-raise"),
+                          (.thursday, "tibialis-raise"), (.thursday, "controlled-step-down")] {
+            let slot = exercise(plan, day: day, id: id)
+            XCTAssertEqual(slot.measurement, .reps)
+            XCTAssertEqual(slot.equipment, ["Bodyweight"])
+            let alternatives = try XCTUnwrap(slot.alternatives)
+            XCTAssertFalse(alternatives.isEmpty)
+            for alt in alternatives {
+                XCTAssertEqual(alt.measurement, .weightReps)
+                XCTAssertEqual(alt.target.reps, slot.target.reps)
+                XCTAssertFalse(alt.equipment.isEmpty)
+            }
+        }
+        let hip = exercise(plan, day: .monday, id: "hip-abduction")
+        XCTAssertEqual(hip.equipment, ["Machine stack"])
+        XCTAssertEqual(hip.alternatives?.first?.equipment, ["Single cable"])
+        XCTAssertTrue(hip.alternatives?.first?.instructions?.contains("reps per leg") == true)
+        let calf = exercise(plan, day: .thursday, id: "seated-calf-raise")
+        XCTAssertTrue(calf.alternatives?[0].instructions?.contains("20 kg") == true)
+        XCTAssertTrue(calf.alternatives?[1].instructions?.contains("per side") == true)
+        XCTAssertTrue(exercise(plan, day: .wednesday, id: "hammer-curl").instructions?.contains("per arm") == true)
+        let split = exercise(plan, day: .monday, id: "bulgarian-split-squat")
+        XCTAssertEqual(split.alternatives?.first?.id, "bulgarian-split-squat-two-db")
+        XCTAssertEqual(split.alternatives?.first?.target.reps, split.target.reps)
+        XCTAssertTrue(split.alternatives?.first?.instructions?.contains("kg per dumbbell") == true)
+    }
     func testExplicitIntervalsAlternativesGuidanceAndSeparationAreRetained() throws {
         let plan = try BuiltInPlans.plan()
         let hiit = exercise(plan, day: .monday, id: "bicycle-hiit")

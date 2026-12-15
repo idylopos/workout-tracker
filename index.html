@@ -190,7 +190,7 @@
             </div>
             <details class="context-help">
               <summary>How to log sets</summary>
-              <div class="context-help-content"><p>Tap a set when it is done. Rest starts automatically.</p></div>
+              <div class="context-help-content"><p>Tap a set when it is done. Rest starts automatically. Only checked sets count toward your stats.</p></div>
             </details>
           </div>
           <div class="exercise-list" id="exercise-list"></div>
@@ -617,6 +617,17 @@
       </form>
     </dialog>
 
+    <dialog class="activity-dialog" id="variant-dialog" aria-labelledby="variant-title" aria-describedby="variant-detail">
+      <form class="activity-form" method="dialog">
+        <h2 id="variant-title">Switch and clear sets?</h2>
+        <p id="variant-detail"></p>
+        <div class="activity-form-actions">
+          <button class="button button-secondary" value="keep" autofocus>Keep sets</button>
+          <button class="button button-primary" value="switch">Clear and switch</button>
+        </div>
+      </form>
+    </dialog>
+
     <dialog class="privacy-dialog" id="privacy-dialog" aria-labelledby="privacy-dialog-title">
       <form class="privacy-form" id="privacy-form">
         <span class="privacy-lock" aria-hidden="true">FF</span>
@@ -702,6 +713,10 @@
             <label>
               <span>Measure</span>
               <select class="measurement-select"></select>
+            </label>
+            <label class="is-hidden">
+              <span>Equipment</span>
+              <select class="equipment-select"></select>
             </label>
             <div class="exercise-toolbar-actions">
               <button

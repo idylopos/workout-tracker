@@ -93,7 +93,8 @@ test("opening and cancelling preserve inputs, completion, config and dirty state
   c.closeExerciseHistory(card, { focus: true });
   assert.equal(JSON.stringify(card.sets), before);
   assert.equal(stats.dirty, 1);
-  assert.equal(stats.persists, 1);
+  assert.equal(stats.persists, 0);
+  assert.deepEqual(c.state.exerciseConfigs, {});
   assert.equal(card.nodes[".load-previous"].attributes["aria-expanded"], "false");
   assert.equal(card.nodes[".load-previous"].focused, true);
 });
@@ -193,6 +194,32 @@ test("measurement reset closes history and re-evaluates history for a changed da
   c.activePlan.id = "other";
   c.updatePreviousExerciseState(card, exercise);
   assert.equal(card.nodes[".load-previous"].disabled, true);
+});
+
+test("Use last for a machine leg curl leaves its Nordic slot's measurement intact", () => {
+  const { card, context: c } = harness();
+  const exercise = { id: "assisted-nordic", measurement: "reps" };
+  c.state.exerciseConfigs[exercise.id] = "reps";
+  card.dataset.variantId = "seated-or-lying-leg-curl";
+  const earlier = { date: "2026-07-08", measurement: "weight_reps", sets: [{ weight: 12.5, reps: 10 }] };
+  assert.equal(c.loadExerciseHistoryEntry(card, exercise, earlier), true);
+  assert.equal(card.sets[0].weight, 12.5);
+  assert.equal(c.state.exerciseConfigs[exercise.id], "reps");
+});
+
+test("a past Nordic set with an empty weight field can be reused without undoing the repair", () => {
+  const exercise = { id: "assisted-nordic", measurement: "reps" };
+  const logged = { measurement: "weight_reps", sets: [{ weight: "", reps: 4, completed: true }] };
+  const { card, context: c } = harness({ day: { date: "2026-07-08", exercises: { [exercise.id]: logged } } });
+  card.dataset.variantId = exercise.id;
+  const [entry] = c.exerciseHistory(card, exercise);
+  c.loadExerciseHistoryEntry(card, exercise, entry);
+  assert.equal(card.nodes[".measurement-select"].value, "reps");
+  assert.equal(card.sets[0].reps, 4);
+  assert.equal(logged.measurement, "weight_reps");
+  assert.deepEqual(c.state.exerciseConfigs, {});
+  logged.sets[0].weight = 5;
+  assert.equal(c.exerciseHistory(card, exercise)[0].measurement, "weight_reps");
 });
 
 test("chest-supported dumbbell row uses its own history, including drafts, without mixing machine loads", async () => {

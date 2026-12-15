@@ -50,8 +50,8 @@ test("cardio totals include supplemental time, distance, and calories across mea
       cycle: { measurement: "duration", sets: [readings] },
       carry: { measurement: "weight_distance", sets: [{ distance: 40 }] },
     }, extraActivities: [
-      { measurement: "distance", sets: [{ distance: 3, minutes: 10, seconds: 15, calories: 95 }] },
-      { measurement: "duration", sets: [{ minutes: 5 }] },
+      { measurement: "distance", sets: [{ completed: true, distance: 3, minutes: 10, seconds: 15, calories: 95 }] },
+      { measurement: "duration", sets: [{ completed: true, minutes: 5 }] },
     ] },
     outside: { date: "2026-09-22", exercises: { cycle: { measurement: "duration", sets: [readings] } } },
   };

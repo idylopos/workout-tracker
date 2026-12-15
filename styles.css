@@ -1478,7 +1478,8 @@ dialog.coaching-dialog {
   text-transform: uppercase;
 }
 
-.measurement-select {
+.measurement-select,
+.equipment-select {
   min-width: 190px;
 }
 
@@ -4092,7 +4093,8 @@ dialog.coaching-dialog {
     text-align: center;
   }
 
-  .measurement-select {
+  .measurement-select,
+  .equipment-select {
     min-width: 0;
     width: 170px;
   }

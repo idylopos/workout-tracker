@@ -2,6 +2,7 @@ import { fileURLToPath } from "node:url";
 import { resolve } from "node:path";
 import { writeFile } from "node:fs/promises";
 import {
+  EQUIPMENT_OPTIONS,
   EXERCISE_GUIDANCE,
   LONG_RUN_PHASES,
   LONG_RUNS,
@@ -53,6 +54,9 @@ function exerciseMarkdown(exercise, index) {
     `${index}. **${exercise.name}** — ${prescription(exercise)}${optional}${rest}`,
     `   - Log as: ${measurementLabel(exercise.measurement)}.`,
   ];
+  for (const option of EQUIPMENT_OPTIONS[exercise.id]?.slice(1) || []) {
+    lines.push(`   - **${option.equipment}** (${measurementLabel(option.measurement)}) — ${option.prescription}`);
+  }
   if (guidance) {
     lines.push(`   - **Setup:** ${guidance.setup}`);
     lines.push(`   - **Do:** ${guidance.action}`);
@@ -211,8 +215,18 @@ effort from 0 (rest) to 10 (maximal effort).
 
 ### Record comparable measurements
 
-- **Dumbbells:** record kg per dumbbell for presses, curls, and dumbbell rows. With two dumbbells in split squats,
-  use kg per dumbbell; with other equipment, note what the number includes.
+- **Completion:** check each set when finished. Only checked sets contribute to exercise, cardio and workout
+  totals. Unchecked values stay available for editing.
+- **Equipment:** choose the setup you used before entering a set. Each choice replaces the planned exercise
+  for that workout and has its own history. For bodyweight sets, enter reps only and leave body weight out.
+- **One side at a time:** finish both sides before checking one set. Record reps per arm or leg.
+  For alternating hammer curls, 10 left and 10 right is 10 reps. Note any difference between sides.
+- **Seated calf raises:** for one shared lever, add the plates on both sides. For two independent levers,
+  use the plates on one side. Two 10 kg plates give 20 kg shared or 10 kg per side. Exclude the machine.
+- **Dumbbells:** record kg per dumbbell for presses, curls and dumbbell rows. Choose the two-dumbbell
+  alternative for split squats with a pair. Progress combines both dumbbells for work only. Two 12.5 kg
+  dumbbells for 10 reps give 250 kg × reps. Best set and estimated max use 12.5 kg. For step-downs and
+  split squats, work is shown per leg.
 - **Other loads:** use the working cable or machine stack reading, the plate load for landmine presses, and total
   barbell/trap-bar load including the bar when its weight is known. If the bar weight is unknown, record plates only
   and note that convention. Keep the same equipment and convention when comparing sessions.

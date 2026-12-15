@@ -18,7 +18,8 @@ enum LegacyBackupMigration {
         guard logs.count + drafts.count + bodies.count + weeklySleep.count + nightlySleep.count + activities.count + checkIns.count <= BackupImporter.maximumRecords else {
             throw BackupError.tooManyRecords
         }
-        let oldCarry = (settings["builtInPlanRevision"]?.number ?? 1) < 2
+        let revision = settings["builtInPlanRevision"]?.number ?? 1
+        let oldCarry = revision < 2
         var records: [BackupRecord] = []
         var pendingCount = 0
         // Source definitions, when present, are retained. The current web exporter usually omits them.
@@ -92,9 +93,12 @@ enum LegacyBackupMigration {
         normalizedSettings["block"] = .number(settings["block"]?.number == 2 ? 2 : 1)
         normalizedSettings["longRunWeek"] = .number(clampSetting(settings["longRunWeek"]?.number, maximum: 52))
         normalizedSettings["pullupStep"] = .number(clampSetting(settings["pullupStep"]?.number, maximum: 6))
-        normalizedSettings["builtInPlanRevision"] = .number(2)
+        normalizedSettings["builtInPlanRevision"] = .number(max(3, revision))
         var normalizedConfigs = exerciseConfigs
         if oldCarry, normalizedConfigs["suitcase-carry"]?.string == "weight_reps" { normalizedConfigs.removeValue(forKey: "suitcase-carry") }
+        if revision < 3, normalizedConfigs["assisted-nordic"]?.string == "weight_reps" {
+            normalizedConfigs.removeValue(forKey: "assisted-nordic")
+        }
         records.append(BackupRecord(id: "legacy-web-settings", category: .settings,
                                     payload: .object(["settings": .object(normalizedSettings), "exerciseConfigs": .object(normalizedConfigs)])))
         let knownKeys: Set<String> = ["version", "settings", "exerciseConfigs", "workoutLogs", "workoutDrafts", "bodyLogs", "sleepLogs", "dailySleepLogs", "dailyCheckIns", "savedActivities", "plans"]
